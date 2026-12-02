@@ -208,19 +208,20 @@
   {
    "type": "share",
    "kicker": "The skill is out",
-   "title": "Make<br>yours",
+   "title1": "Make",
+   "title2": "yours",
    "thumbs": [
     "04-swear.png",
     "11-twin.png",
     "07-age.png"
    ],
+   "stickers": [],
    "steps": [
     "Install the skill in Claude Code",
     "Tell it “Make my Claude Wrap”",
     "Post your video and posters"
    ],
-   "link": "github.com/NabihELHOUB/claude-wrap",
-   "sticker": "link sticker here"
+   "sticker": "tap here"
   }
  ]
 }

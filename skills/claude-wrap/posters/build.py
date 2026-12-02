@@ -130,19 +130,50 @@ for s in C['screens']:
 <div style="padding:40px 48px 0;display:grid;grid-template-columns:1fr 1fr;gap:20px 30px">{col(s["left_title"], s["left"])}{col(s["right_title"], s["right"])}{big(*s["big1"])}{big(*s["big2"], sz=60)}</div>
 <div style="padding:24px 48px 0;display:flex;justify-content:space-between;align-items:center;font-weight:800;font-stretch:112%;font-size:22px"><span>{li}{e(CREDIT)}</span><span>{s.get("small", "")}</span></div></div>'''
         page('summary', '#E9E3D6', INK, W(INK, "M-20 260 C 200 180, 400 330, 640 240 S 960 150, 1100 210"), f'<div style="height:240px"></div>{card}<div class="ctx" style="margin-top:44px;font-size:30px">{s.get("line", "")}</div>')
-    elif k == 'share':  # "make yours": 3 of the user's own posters in a fan, the steps and the link, all inside the story safe zone
+    elif k == 'share':  # "make yours" collage, built from the user's own posters and cut-outs
         # Instagram covers the top ~250 px (progress bar, profile picture, name) and the bottom ~340 px (reply field,
-        # reactions, link sticker preview). Everything readable stays between y=250 and y=1580, 65 px from the sides.
+        # link sticker preview), ~65 px on the sides. Words and numbers stay between y=250 and y=1580; the art bleeds everywhere.
+        import random; rnd = random.Random(7)
+        def torn(w, h, jag=10, n=26):  # torn paper: a jagged polygon as a CSS clip-path
+            top = [(x * 100 / n, rnd.uniform(0, jag) * 100 / h) for x in range(n + 1)]
+            bot = [(100 - x * 100 / n, 100 - rnd.uniform(0, jag) * 100 / h) for x in range(n + 1)]
+            return 'polygon(' + ','.join(f'{x:.1f}% {y:.1f}%' for x, y in top + bot) + ')'
+        def tape(x, y, w, rot, c='rgba(243,238,227,.82)'):
+            return f'<div style="position:absolute;left:{x}px;top:{y}px;width:{w}px;height:58px;background:{c};transform:rotate({rot}deg);clip-path:{torn(w, 58, 6, 10)};z-index:6"></div>'
+        def star(cx, cy, r1, r2, n, fill, rot=0):
+            import math
+            pts = ' '.join(f'{cx + (r1 if i % 2 == 0 else r2) * math.cos(math.pi * i / n + rot):.0f},{cy + (r1 if i % 2 == 0 else r2) * math.sin(math.pi * i / n + rot):.0f}' for i in range(2 * n))
+            return f'<polygon points="{pts}" fill="{fill}"/>'
+        def spark(cx, cy, r, col, rot=0):  # 12 rounded rays
+            return f'<g transform="translate({cx},{cy}) rotate({rot})" stroke="{col}" stroke-width="{r*.16:.0f}" stroke-linecap="round">' + ''.join(f'<line x1="0" y1="{-r*.18:.0f}" x2="0" y2="{-r*(1 if i % 2 else .82):.0f}" transform="rotate({i*30})"/>' for i in range(12)) + '</g>'
+        dots = f'<pattern id="ht" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="8" cy="8" r="5" fill="{INK}"/></pattern>'
+        zig = lambda y, col, amp=34, step=60: f'<polyline points="' + ' '.join(f'{x},{y + (amp if (x // step) % 2 else -amp)}' for x in range(-60, 1160, step)) + f'" fill="none" stroke="{col}" stroke-width="26" stroke-linejoin="round"/>'
         th = [t for t in s.get('thumbs', []) if ok(t)][:3]
-        pos = {1: [(395, 600, 290, 0, 2)], 2: [(200, 620, 270, -6, 1), (610, 620, 270, 6, 1)], 3: [(130, 630, 250, -8, 1), (395, 600, 290, 0, 2), (700, 630, 250, 8, 1)]}.get(len(th), [])  # thumbs = [left, centre, right]
-        fan = ''.join(f'<img src="{t}" style="position:absolute;left:{x}px;top:{y}px;width:{w}px;transform:rotate({r}deg);border:6px solid {CR};box-shadow:14px 14px 0 {INK};z-index:{z}">' for t, (x, y, w, r, z) in zip(th, pos))
-        steps = ''.join(f'<div style="display:flex;align-items:center;justify-content:center;gap:16px"><span class="lab" style="background:{CO};color:{INK};font-size:34px">{i+1}</span><span>{x}</span></div>' for i, x in enumerate(s['steps'][:3]))
-        svg = arcs(540, 2180, [300, 370, 440, 510, 580], [CR, DK, CO, DK, CR], w=40) + stripes(900, -160, 24, [CR, CR, CO, CR], h=330) + stripes(-180, 1650, -24, [CR, CO, CR], h=420)
-        body = f'''{fan}<div style="position:absolute;left:65px;right:65px;top:265px;text-align:center"><div class="t" style="font-size:40px">{s["kicker"]}</div>
-<div class="huge" style="font-size:150px;color:{CO};margin-top:14px;line-height:.92">{s["title"]}</div></div>
-<div style="position:absolute;left:65px;right:65px;top:1145px;display:flex;flex-direction:column;gap:14px;font-size:34px;font-weight:600">{steps}
-<div style="margin-top:22px;text-align:center"><span class="lab" style="background:{CR};color:{INK};font-size:38px;padding:12px 24px 16px;white-space:nowrap">{e(s["link"])}</span></div>
-<div style="margin:22px auto 0;width:520px;height:96px;border:4px dashed {CR};border-radius:22px;display:grid;place-items:center;font-family:S;font-style:italic;font-size:36px;opacity:.75">{s.get("sticker", "link sticker here")}</div></div>'''
-        page('share', DK, CR, svg, body)
+        st = [t for t in s.get('stickers', []) if ok(t)][:3]
+        svg = f'<defs>{dots}</defs><rect width="1080" height="1920" fill="{CO}"/>'
+        svg += check(0, 0, 1080, 150, s=50, a=INK, b=CR) + zig(178, INK) + zig(214, CR)  # top band, under the progress bar
+        svg += star(540, 900, 520, 400, 18, CR) + star(540, 900, 470, 360, 18, 'url(#ht)', .1)  # halftone burst behind the collage
+        svg += f'<rect x="0" y="1600" width="1080" height="320" fill="{INK}"/>' + zig(1600, CR) + arcs(1040, 1990, [150, 220, 290, 360], [CO, CR, YE, CR], w=34) + spark(150, 1800, 190, CR, 8)
+        svg += f'<path d="M100 1528 c 30 38, 80 40, 118 -4 m -40 -6 l 42 4 l -6 40" fill="none" stroke="{INK}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>'  # hand-drawn arrow to the pad where the Instagram link sticker goes
+        cards = ''
+        if th:
+            P3 = [(-60, 720, 340, -11), (800, 720, 340, 10), (340, 680, 400, -2)]  # left and right bleed off the edges, centre on top
+            order = [th[0], th[2], th[1]] if len(th) == 3 else th
+            for t, (x, y, w, r) in zip(order, P3 if len(th) == 3 else P3[1:]):
+                cards += f'<img src="{t}" style="position:absolute;left:{x}px;top:{y}px;width:{w}px;transform:rotate({r}deg);border:8px solid {CR};box-shadow:18px 18px 0 {INK};z-index:3">'
+            cards += tape(380, 590, 190, -8) + tape(640, 1440 - 600 + 590 - 410, 150, 12) if False else tape(440, 660, 200, -9) + tape(-20, 730, 170, 24) + tape(900, 740, 170, -20)
+        stick = ''
+        SP = [(-30, 1010, 300, 'rotate(-6deg)'), (820, 1000, 280, 'scaleX(-1) rotate(-4deg)'), (560, 1010, 240, 'rotate(5deg)')]
+        for t, (x, y, w, tr) in zip(st, SP):
+            stick += f'<img src="{t}" style="position:absolute;left:{x}px;top:{y}px;width:{w}px;transform:{tr};z-index:4;filter:drop-shadow(10px 10px 0 {INK})">'
+        steps = ''.join(f'<div style="display:flex;align-items:center;gap:18px;margin-top:{0 if i == 0 else 12}px"><span style="flex:none;width:58px;height:58px;border-radius:50%;background:{CO};color:{INK};display:grid;place-items:center;font-weight:900;font-size:34px">{i+1}</span><span>{x}</span></div>' for i, x in enumerate(s['steps'][:3]))
+        body = f'''{cards}{stick}
+<div style="position:absolute;left:70px;top:262px;z-index:7"><span class="lab" style="background:{INK};color:{CR};font-size:34px;transform:rotate(-3deg)">{s["kicker"]}</span></div>
+<div style="position:absolute;left:0;right:0;top:318px;text-align:center;z-index:2;font-weight:900;font-stretch:125%;letter-spacing:-.04em;line-height:.82;color:{INK};-webkit-text-stroke:0"><div style="font-size:150px">{s["title1"]}</div><div style="font-size:250px;color:{CR};-webkit-text-stroke:8px {INK};paint-order:stroke">{s["title2"]}</div></div>
+<div style="position:absolute;left:150px;top:1150px;width:780px;padding:36px 44px 52px;background:{CR};color:{INK};transform:rotate(-2deg);clip-path:{torn(780, 300, 14, 30)};z-index:8;font-size:34px;font-weight:700;line-height:1.15">{steps}</div>
+{tape(180, 1128, 170, -14)}
+<div style="position:absolute;left:230px;top:1440px;width:680px;height:130px;border-radius:65px;background:{INK};box-shadow:12px 12px 0 {CR};z-index:7"></div>
+<div style="position:absolute;left:15px;top:1430px;width:210px;font-family:S;font-style:italic;font-size:52px;line-height:1;color:{INK};transform:rotate(-8deg);z-index:9;text-align:center">{s.get("sticker", "tap here")}</div>'''
+        page('share', CO, INK, svg, body)
     else:
         print('unknown screen type', k)
