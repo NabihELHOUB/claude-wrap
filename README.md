@@ -1,0 +1,54 @@
+# Claude Wrap — by Nabih
+
+**Your year with Claude, as a 15-second Instagram story cut on the beat of your song.**
+*Ton année avec Claude en story Insta de 15 secondes, calée sur le rythme de ta musique.*
+
+<p align="center"><img src="docs/demo.gif" width="270" alt="Claude Wrap demo (sample data)"></p>
+
+A [Claude Code](https://claude.com/claude-code) skill made by **Nabih** ([@NabihELHOUB](https://github.com/NabihELHOUB)).
+It reads your Claude Code history **on your own machine**, finds the beats of the song you choose, and renders a 9:16 MP4 like a Spotify Wrapped: messages sent, record day, peak hour, #1 project, lines written, agents, tokens, favourite model, favourite words, and your profile.
+
+![Frames](docs/frames.jpg)
+*(sample data, "Alex" is fictional)*
+
+---
+
+## 🇬🇧 How to use
+
+1. **Install the skill**
+   ```bash
+   git clone https://github.com/NabihELHOUB/claude-wrap.git
+   mkdir -p ~/.claude/skills && cp -R claude-wrap/skills/claude-wrap ~/.claude/skills/
+   ```
+2. **Open Claude Code and say:** `Make my Claude Wrap` (or type `/claude-wrap`).
+3. Claude collects your stats, shows them to you (you can hide any project name or word), asks for **your song file** and **the second it should start**, then renders the video.
+4. Post the silent video as a story and add the **same song with Instagram's Music sticker**, starting at the same second.
+
+Needs macOS or Linux with `ffmpeg`, Node.js 18+, Python 3. The first run installs the rest (`scripts/setup.sh`).
+
+## 🇫🇷 Mode d'emploi
+
+1. **Installe le skill**
+   ```bash
+   git clone https://github.com/NabihELHOUB/claude-wrap.git
+   mkdir -p ~/.claude/skills && cp -R claude-wrap/skills/claude-wrap ~/.claude/skills/
+   ```
+2. **Ouvre Claude Code et dis :** `Fais mon Claude Wrap` (ou tape `/claude-wrap`).
+3. Claude récupère tes chiffres, te les montre (tu peux cacher un nom de projet ou un mot), te demande **ton fichier musique** et **la seconde de départ**, puis fabrique la vidéo.
+4. Publie la vidéo (muette) en story et ajoute **la même musique avec le sticker Musique d'Instagram**, à la même seconde.
+
+Il faut `ffmpeg`, Node.js 18+ et Python 3. Le premier lancement installe le reste.
+
+---
+
+## Privacy / Vie privée
+- Everything runs locally. Nothing is uploaded. / Tout reste sur ta machine, rien n'est envoyé.
+- Only counts and the project names you keep end up in the video. / Seuls des chiffres et les noms de projets que tu gardes apparaissent.
+
+## Credits
+- Idea, design and process: **Nabih**. Please keep the small "claude wrap · by Nabih" line in the story 🙏
+- Fonts: [Archivo](https://fonts.google.com/specimen/Archivo) and [Instrument Serif](https://fonts.google.com/specimen/Instrument+Serif), SIL Open Font License (downloaded by `setup.sh`).
+- Bring your own music: use a song you have the right to use; the posted video is silent and the music comes from Instagram's own library.
+- Fan project, **not affiliated with Anthropic**. "Claude" is a trademark of Anthropic. The spark in the intro is a drawn interpretation, not the official logo file.
+
+MIT License © 2026 Nabih

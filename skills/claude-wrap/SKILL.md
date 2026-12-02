@@ -1,0 +1,86 @@
+---
+name: claude-wrap
+description: Claude Wrap by Nabih — turns your year with Claude Code into a 15-second, beat-synced, 9:16 Instagram story video (like a Spotify Wrapped). Reads the local Claude Code transcripts, cuts every card on the beat of a song the user chooses, and renders an MP4 ready for the phone. Use when the user says "Claude Wrap", "claude wrapped", "my year with Claude", "wrapped story", "story Insta de mon année Claude", or asks for a recap video of their Claude usage.
+---
+
+# Claude Wrap — by Nabih
+
+A 15-second vertical story (1080×1920, 30 fps) of the user's year with Claude, cut on the beat of their own song.
+Made by **Nabih** (github.com/NabihELHOUB/claude-wrap). Keep the small credit line in the story ("claude wrap · by Nabih"): it is the only thing the author asks for.
+
+Everything runs on the user's machine. The transcripts are only read locally; nothing is uploaded.
+Talk to the user in their language (the story itself exists in French and English: `--lang fr|en`).
+
+## What the story looks like
+
+1. **Hook (before the drop)**: the Claude spark, drawn as 12 rounded coral rays, spins up and the camera dives into its centre (infinite "Droste" zoom). On each beat one word lands: YOUR · YEAR · WITH · CLAUDE, then a short "ready?" suspense beat.
+2. **Drop**: a hard cut on the bass drop to the title card "CLAUDE WRAP <year>" with the user's project names as stickers.
+3. **One card per 1–2 beats**: messages sent, record day (with a bar chart of every day), peak hour (a clock of 24 bars), #1 project, lines written, agents launched, tokens written (the number filled with stripes, "≈ N novels"), favourite model, favourite words, then the **profile** (e.g. CONDUCTOR, NIGHT OWL) with the credit.
+4. Every beat punches the whole frame (stronger on bar downbeats), cuts get a shake and a white flash. If the song's drop comes late, the less important cards are dropped automatically so the outro always fits.
+
+Colours: Claude coral `#D97757`, cream `#F3EEE3`, dark `#1A1915` for the hook; loud flat colours (cobalt, tomato, sun, mint, pink) for the cards. Fonts: Archivo (variable width) and Instrument Serif Italic, both SIL Open Font License.
+
+## Steps, A to Z
+
+All paths below are relative to this skill folder (`scripts/…`). Work in a folder of the user's choice, called `wrap/` here.
+
+### 0. Setup (once)
+```bash
+bash scripts/setup.sh
+```
+Needs ffmpeg, Node 18+ and Python 3 with numpy. It installs playwright-core (uses Google Chrome if present, otherwise downloads Chromium) and the two fonts.
+
+### 1. Collect the stats
+```bash
+python3 scripts/collect_stats.py -o wrap/data.json --lang en --name "Alex" [--since 2026-01-01] [--until 2026-12-31]
+```
+It prints a summary. **Show it to the user and let them fix it before going on** — open `wrap/data.json` and edit:
+- `words`: the two "favourite words" shown at the end. The script picks casual fillers first; pick from `word_candidates` something that sounds like them. Never show a word that reveals something private.
+- `top_projects`: project names appear on screen. Rename or remove any that are private (client names, secret projects).
+- `profile`: two lines of big type (e.g. `["NIGHT", "OWL"]`). Change it if another fits better.
+- `name`: shown as "<name> × Claude" on the title card (leave empty to hide).
+
+### 2. Pick the song (the user brings it)
+Ask the user for **a song file they own or downloaded themselves** and **the second where the 15 s should start** (usually a few seconds before the drop / chorus). Do not download music for them. The audio is used only to measure the beats and for a local preview: the video posted to Instagram is silent, and the user adds the same song with Instagram's **Music sticker**, which is licensed.
+
+### 3. Find the beat grid
+```bash
+python3 scripts/beat_grid.py song.mp3 --start 39 -o wrap/timing.json
+```
+Check `wrap/timing-grid.png` (waveform, grey beats, red bar downbeats from the drop) and the printed BPM:
+- the red lines must sit on the big kick hits; the first red line is the drop;
+- if the tempo is half or double the real one, rerun with `--bpm <real bpm>`;
+- if the drop is wrong, rerun with `--drop <seconds inside the clip>`.
+Ideally the drop is between 3 and 6 s: before it there is room for the hook, after it for the cards.
+
+### 4. Build the page
+```bash
+python3 scripts/build.py --data wrap/data.json --timing wrap/timing.json --out wrap/page --song song.mp3
+```
+`--song` only adds a local preview track. To watch it live: open `wrap/page/story.html?preview` in a browser and click to start the music.
+
+### 5. Check stills before the full render
+```bash
+node scripts/render.mjs wrap/page stills wrap/stills 0.3 1.5 2.5 3.5 4.5 5.5 6.5 7.5 8.5 9.5 10.5 11.5 12.5 13.5 14.6
+```
+It also prints the cut times. **Look at the images**: no text cut off by the frame, numbers readable, no private name on screen. Fix `wrap/data.json` and rebuild if needed.
+
+### 6. Render the video
+```bash
+node scripts/render.mjs wrap/page video wrap/story.mp4 30
+bash scripts/finish.sh wrap/story.mp4 wrap/page wrap/claude-wrap
+```
+Gives `wrap/claude-wrap-insta.mp4` (to post) and `wrap/claude-wrap-preview.mp4` (with the song, to check the sync; do not post it). About 1–2 minutes.
+
+### 7. Put it on the phone and post
+- macOS + iPhone: copy the file to iCloud Drive, or import it into Photos:
+  `osascript -e 'tell application "Photos" to import {POSIX file "/abs/path/claude-wrap-insta.mp4"} skip check duplicates true'`
+- Instagram → new story → pick the video → **Music sticker** → same song → move the start to the same second as `--start` → hide the sticker if you like.
+
+## Changing the look
+`template/story.html` is plain canvas code with one `render(t)` function, so any frame can be rendered at any time. Cards are in the `C2` object; their order and length in beats is the `plan` list; `DROP_ORDER` says which cards go first when time is short. Texts for each language are in `L`. Keep `CREDIT`.
+
+## Notes
+- The spark is a drawn interpretation, not Anthropic's logo file. Claude Wrap is a fan project, not affiliated with Anthropic.
+- Stats come from Claude Code transcripts (`~/.claude/projects`). Conversations from claude.ai (web/app) are not stored there, so they are not counted.
+- "Active hours" sum the gaps shorter than 15 minutes between events.

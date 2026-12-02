@@ -1,0 +1,9 @@
+node_modules/
+skills/claude-wrap/scripts/package*.json
+skills/claude-wrap/scripts/timeline.json
+skills/claude-wrap/template/fonts/
+wrap/
+*.mp3
+*.wav
+*.m4a
+.DS_Store
