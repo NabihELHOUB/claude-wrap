@@ -130,5 +130,19 @@ for s in C['screens']:
 <div style="padding:40px 48px 0;display:grid;grid-template-columns:1fr 1fr;gap:20px 30px">{col(s["left_title"], s["left"])}{col(s["right_title"], s["right"])}{big(*s["big1"])}{big(*s["big2"], sz=60)}</div>
 <div style="padding:24px 48px 0;display:flex;justify-content:space-between;align-items:center;font-weight:800;font-stretch:112%;font-size:22px"><span>{li}{e(CREDIT)}</span><span>{s.get("small", "")}</span></div></div>'''
         page('summary', '#E9E3D6', INK, W(INK, "M-20 260 C 200 180, 400 330, 640 240 S 960 150, 1100 210"), f'<div style="height:240px"></div>{card}<div class="ctx" style="margin-top:44px;font-size:30px">{s.get("line", "")}</div>')
+    elif k == 'share':  # "make yours": 3 of the user's own posters in a fan, the steps and the link, all inside the story safe zone
+        # Instagram covers the top ~250 px (progress bar, profile picture, name) and the bottom ~340 px (reply field,
+        # reactions, link sticker preview). Everything readable stays between y=250 and y=1580, 65 px from the sides.
+        th = [t for t in s.get('thumbs', []) if ok(t)][:3]
+        pos = {1: [(395, 600, 290, 0, 2)], 2: [(200, 620, 270, -6, 1), (610, 620, 270, 6, 1)], 3: [(130, 630, 250, -8, 1), (395, 600, 290, 0, 2), (700, 630, 250, 8, 1)]}.get(len(th), [])  # thumbs = [left, centre, right]
+        fan = ''.join(f'<img src="{t}" style="position:absolute;left:{x}px;top:{y}px;width:{w}px;transform:rotate({r}deg);border:6px solid {CR};box-shadow:14px 14px 0 {INK};z-index:{z}">' for t, (x, y, w, r, z) in zip(th, pos))
+        steps = ''.join(f'<div style="display:flex;align-items:center;justify-content:center;gap:16px"><span class="lab" style="background:{CO};color:{INK};font-size:34px">{i+1}</span><span>{x}</span></div>' for i, x in enumerate(s['steps'][:3]))
+        svg = arcs(540, 2180, [300, 370, 440, 510, 580], [CR, DK, CO, DK, CR], w=40) + stripes(900, -160, 24, [CR, CR, CO, CR], h=330) + stripes(-180, 1650, -24, [CR, CO, CR], h=420)
+        body = f'''{fan}<div style="position:absolute;left:65px;right:65px;top:265px;text-align:center"><div class="t" style="font-size:40px">{s["kicker"]}</div>
+<div class="huge" style="font-size:150px;color:{CO};margin-top:14px;line-height:.92">{s["title"]}</div></div>
+<div style="position:absolute;left:65px;right:65px;top:1145px;display:flex;flex-direction:column;gap:14px;font-size:34px;font-weight:600">{steps}
+<div style="margin-top:22px;text-align:center"><span class="lab" style="background:{CR};color:{INK};font-size:38px;padding:12px 24px 16px;white-space:nowrap">{e(s["link"])}</span></div>
+<div style="margin:22px auto 0;width:520px;height:96px;border:4px dashed {CR};border-radius:22px;display:grid;place-items:center;font-family:S;font-style:italic;font-size:36px;opacity:.75">{s.get("sticker", "link sticker here")}</div></div>'''
+        page('share', DK, CR, svg, body)
     else:
         print('unknown screen type', k)

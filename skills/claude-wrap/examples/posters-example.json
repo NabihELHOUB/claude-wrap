@@ -3,17 +3,224 @@
  "credit": "claude wrap · by Nabih",
  "url": "GITHUB.COM/NABIHELHOUB",
  "screens": [
-  {"type": "intro", "year": 2026, "title": "Your Claude Wrap<br>is ready", "line": "And this year, you were not gentle with your AIs…"},
-  {"type": "big-number", "name": "tokens", "title": "Tokens burned", "number": "2,4&nbsp;B", "line": "That is <b>2 431 118 902</b> tokens.<br>At API prices it would cost <b>$1 140</b>.<br>Thank god for the subscription.", "photo": "photos/money.png"},
-  {"type": "top-words", "name": "words", "title": "Your favourite words", "items": [["like", 412], ["just", 380], ["basically", 201], ["continue", 133], ["go ahead", 98]], "sticker": "And “thanks”?<br>3 times.", "photo": "photos/megaphone.png", "mirror": true},
-  {"type": "swear", "name": "swear", "title": "Your favourite swear words", "number": "96", "line": "swear words sent<br>to your AIs<br>this year.", "items": [["damn", 31], ["shit", 24], ["wtf", 18], ["crap", 13], ["hell", 10]], "photo": "photos/yelling.png", "mirror": true},
-  {"type": "insults", "name": "insults", "title": "You often call me…", "word": "Useless", "line": "“useless agent”, “useless fix”…<br>7 times. Your AI took it.", "items": [["Lazy", 4], ["Clown", 3], ["Dumb", 2], ["Trash", 2], ["Moron", 1]], "photo": "photos/ape.png"},
-  {"type": "quotes", "name": "quotes", "title": "What you say<br>when it breaks", "line": "Word for word. Real quotes.", "items": ["Just do it. All of it.", "Why is this button still blue?", "Stop asking me, do it.", "I said NO mocks."]},
-  {"type": "age", "name": "age", "title": "Your spelling age", "number": "8&nbsp;yrs", "line": "Because “database” is not spelled<br><b>“databsae”</b>. Twice.", "photo": "photos/kid.png"},
-  {"type": "worst-prompts", "name": "worst-prompts", "title": "Your worst prompts", "line": "The ones Claude and Codex had to guess.", "to": "sent to", "items": [{"text": "fix teh thing pls", "ai": "Claude"}, {"text": "no not that the other", "ai": "Codex"}, {"text": "make it pop more", "ai": "Claude"}]},
-  {"type": "report", "name": "worst-day", "kicker": "Your wildest day", "date": "Mar 14, 2026", "label": "Conversation report of Alex", "title": "The day your terminal became a battlefield", "text": "From morning to night you sent <b>64 messages</b>: <b>22 swear words</b>, <b>11 “just do it”</b> and… <b>0 “thanks”</b>.", "filed": "<b>Filed under:</b> controlled rage, zero manners", "photo": "photos/stressed.png"},
-  {"type": "club", "name": "club", "club": "Club Napoleon", "badge": "N", "kicker": "If you were a dictator, your role:", "role": "Emperor of “do it all”", "line": "98 “go ahead”, 96 swear words… and <b>3 “thanks”</b>.", "photo": "photos/napoleon.png"},
-  {"type": "meme", "name": "twin", "caption": "Claude make<br>no mistake", "kicker": "Your twin", "title": "Iron Man", "line": "He would live in <b>Malibu</b>.<br>Like Tony Stark, you have a Jarvis.", "photo": "photos/meme.jpg"},
-  {"type": "summary", "year": 2026, "left_title": "Top AIs", "left": ["Claude", "Codex", "Antigravity"], "right_title": "Favourite words", "right": ["like", "just", "basically"], "big1": ["Tokens burned", "2,4 B"], "big2": ["Your club", "Napoleon"], "small": "$1 140 · 12 projects", "line": "Make yours: github.com/NabihELHOUB/claude-wrap"}
+  {
+   "type": "intro",
+   "year": 2026,
+   "title": "Your Claude Wrap<br>is ready",
+   "line": "And this year, you were not gentle with your AIs…"
+  },
+  {
+   "type": "big-number",
+   "name": "tokens",
+   "title": "Tokens burned",
+   "number": "2,4&nbsp;B",
+   "line": "That is <b>2 431 118 902</b> tokens.<br>At API prices it would cost <b>$1 140</b>.<br>Thank god for the subscription.",
+   "photo": "photos/money.png"
+  },
+  {
+   "type": "top-words",
+   "name": "words",
+   "title": "Your favourite words",
+   "items": [
+    [
+     "like",
+     412
+    ],
+    [
+     "just",
+     380
+    ],
+    [
+     "basically",
+     201
+    ],
+    [
+     "continue",
+     133
+    ],
+    [
+     "go ahead",
+     98
+    ]
+   ],
+   "sticker": "And “thanks”?<br>3 times.",
+   "photo": "photos/megaphone.png",
+   "mirror": true
+  },
+  {
+   "type": "swear",
+   "name": "swear",
+   "title": "Your favourite swear words",
+   "number": "96",
+   "line": "swear words sent<br>to your AIs<br>this year.",
+   "items": [
+    [
+     "damn",
+     31
+    ],
+    [
+     "shit",
+     24
+    ],
+    [
+     "wtf",
+     18
+    ],
+    [
+     "crap",
+     13
+    ],
+    [
+     "hell",
+     10
+    ]
+   ],
+   "photo": "photos/yelling.png",
+   "mirror": true
+  },
+  {
+   "type": "insults",
+   "name": "insults",
+   "title": "You often call me…",
+   "word": "Useless",
+   "line": "“useless agent”, “useless fix”…<br>7 times. Your AI took it.",
+   "items": [
+    [
+     "Lazy",
+     4
+    ],
+    [
+     "Clown",
+     3
+    ],
+    [
+     "Dumb",
+     2
+    ],
+    [
+     "Trash",
+     2
+    ],
+    [
+     "Moron",
+     1
+    ]
+   ],
+   "photo": "photos/ape.png"
+  },
+  {
+   "type": "quotes",
+   "name": "quotes",
+   "title": "What you say<br>when it breaks",
+   "line": "Word for word. Real quotes.",
+   "items": [
+    "Just do it. All of it.",
+    "Why is this button still blue?",
+    "Stop asking me, do it.",
+    "I said NO mocks."
+   ]
+  },
+  {
+   "type": "age",
+   "name": "age",
+   "title": "Your spelling age",
+   "number": "8&nbsp;yrs",
+   "line": "Because “database” is not spelled<br><b>“databsae”</b>. Twice.",
+   "photo": "photos/kid.png"
+  },
+  {
+   "type": "worst-prompts",
+   "name": "worst-prompts",
+   "title": "Your worst prompts",
+   "line": "The ones Claude and Codex had to guess.",
+   "to": "sent to",
+   "items": [
+    {
+     "text": "fix teh thing pls",
+     "ai": "Claude"
+    },
+    {
+     "text": "no not that the other",
+     "ai": "Codex"
+    },
+    {
+     "text": "make it pop more",
+     "ai": "Claude"
+    }
+   ]
+  },
+  {
+   "type": "report",
+   "name": "worst-day",
+   "kicker": "Your wildest day",
+   "date": "Mar 14, 2026",
+   "label": "Conversation report of Alex",
+   "title": "The day your terminal became a battlefield",
+   "text": "From morning to night you sent <b>64 messages</b>: <b>22 swear words</b>, <b>11 “just do it”</b> and… <b>0 “thanks”</b>.",
+   "filed": "<b>Filed under:</b> controlled rage, zero manners",
+   "photo": "photos/stressed.png"
+  },
+  {
+   "type": "club",
+   "name": "club",
+   "club": "Club Napoleon",
+   "badge": "N",
+   "kicker": "If you were a dictator, your role:",
+   "role": "Emperor of “do it all”",
+   "line": "98 “go ahead”, 96 swear words… and <b>3 “thanks”</b>.",
+   "photo": "photos/napoleon.png"
+  },
+  {
+   "type": "meme",
+   "name": "twin",
+   "caption": "Claude make<br>no mistake",
+   "kicker": "Your twin",
+   "title": "Iron Man",
+   "line": "He would live in <b>Malibu</b>.<br>Like Tony Stark, you have a Jarvis.",
+   "photo": "photos/meme.jpg"
+  },
+  {
+   "type": "summary",
+   "year": 2026,
+   "left_title": "Top AIs",
+   "left": [
+    "Claude",
+    "Codex",
+    "Antigravity"
+   ],
+   "right_title": "Favourite words",
+   "right": [
+    "like",
+    "just",
+    "basically"
+   ],
+   "big1": [
+    "Tokens burned",
+    "2,4 B"
+   ],
+   "big2": [
+    "Your club",
+    "Napoleon"
+   ],
+   "small": "$1 140 · 12 projects",
+   "line": "Make yours: github.com/NabihELHOUB/claude-wrap"
+  },
+  {
+   "type": "share",
+   "kicker": "The skill is out",
+   "title": "Make<br>yours",
+   "thumbs": [
+    "04-swear.png",
+    "11-twin.png",
+    "07-age.png"
+   ],
+   "steps": [
+    "Install the skill in Claude Code",
+    "Tell it “Make my Claude Wrap”",
+    "Post your video and posters"
+   ],
+   "link": "github.com/NabihELHOUB/claude-wrap",
+   "sticker": "link sticker here"
+  }
  ]
 }

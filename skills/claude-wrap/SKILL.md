@@ -108,7 +108,13 @@ Read `data.json` and `candidates.json`, then propose the screens in `wrap/poster
 - **Photos**: ask the user first, they often have the perfect meme. Otherwise use free images (Openverse, Wikimedia Commons: CC0, CC BY, public domain) and list the credits in your reply. Ask before using a photo of a real private person.
 - **Logos**: the real app icons, copied from the installed apps with `bash posters/logos.sh wrap/posters/logos` (no logo is shipped in this repo). Show them alone, aligned, no white tile behind.
 
-### 4. Render, check, deliver
+### 4. The "make yours" poster (always last)
+Every series ends with a `share` screen built from **the user's own posters**: kicker, giant title, 3 of their PNGs in a fan (`thumbs`: left, centre, right; pick the funniest), 3 steps, the skill link and a dashed slot for Instagram's link sticker. Render the series once first, then point `thumbs` to those PNGs and build again. Keep the link `github.com/NabihELHOUB/claude-wrap` so others can make theirs.
+
+### Instagram story safe zone (every poster)
+Instagram draws over the story: the top ~250 px (progress bars, profile picture, name, close button) and the bottom ~340 px (reply field, reactions, link sticker preview), plus ~65 px on each side. Keep every word, number and face between y=250 and y=1580, 65 px from the edges; only decoration (arcs, stripes, checkerboards, the footer band) may go outside. To check, draw those bands in semi-transparent red over a copy of the PNG and look.
+
+### 5. Render, check, deliver
 ```bash
 python3 posters/build.py wrap/posters/posters.json && node posters/shot.mjs wrap/posters
 ```
