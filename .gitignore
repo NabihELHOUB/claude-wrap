@@ -7,3 +7,8 @@ wrap/
 *.wav
 *.m4a
 .DS_Store
+skills/claude-wrap/posters/cutout
+prompts.json
+candidates.json
+posters.json
+!skills/claude-wrap/examples/posters-example.json

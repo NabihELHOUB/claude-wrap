@@ -1,6 +1,6 @@
 ---
 name: claude-wrap
-description: Claude Wrap by Nabih — turns your year with Claude Code into a 15-second, beat-synced, 9:16 Instagram story video (like a Spotify Wrapped). Reads the local Claude Code transcripts, cuts every card on the beat of a song the user chooses, and renders an MP4 ready for the phone. Use when the user says "Claude Wrap", "claude wrapped", "my year with Claude", "wrapped story", "story Insta de mon année Claude", or asks for a recap video of their Claude usage.
+description: Claude Wrap by Nabih — turns your year with Claude Code into a 15-second, beat-synced, 9:16 Instagram story video (like a Spotify Wrapped), and into a series of Spotify-Wrapped-style story posters roasting how you talk to all your AIs (tokens per AI and what it would cost, favourite words, swear words, worst prompts, worst day, your dictator club, your twin). Reads the local Claude Code transcripts, cuts every card on the beat of a song the user chooses, and renders an MP4 ready for the phone. Use when the user says "Claude Wrap", "claude wrapped", "my year with Claude", "wrapped story", "story Insta de mon année Claude", or asks for a recap video of their Claude usage. Also use for "Wrapped posters", "affiches Wrapped", "mes pires prompts", "combien de tokens j'ai utilisé", "mon top IA", or a roast of how they talk to their AIs.
 ---
 
 # Claude Wrap — by Nabih
@@ -76,6 +76,43 @@ Gives `wrap/claude-wrap-insta.mp4` (to post) and `wrap/claude-wrap-preview.mp4` 
 - macOS + iPhone: copy the file to iCloud Drive, or import it into Photos:
   `osascript -e 'tell application "Photos" to import {POSIX file "/abs/path/claude-wrap-insta.mp4"} skip check duplicates true'`
 - Instagram → new story → pick the video → **Music sticker** → same song → move the start to the same second as `--start` → hide the sticker if you like.
+
+## Poster series (Spotify Wrapped style), A to Z
+
+A second deliverable: 10–13 still posters (1080×1920 PNG) for stories, one idea per screen, roasting how the user talks to **all** their AIs. Same fonts and credit. Everything lives in `posters/`.
+
+### 1. Collect from every AI on the machine
+```bash
+python3 posters/collect.py -o wrap/posters --lang fr      # or en
+```
+It reads, locally only: Claude Code (every account: `~/.claude*/projects`, plus Claude desktop agent sessions; usage deduped by message id), Codex (`~/.codex/state_5.sqlite`, table `threads`: `tokens_used`, `first_user_message`, `cwd`) and Antigravity (`~/.gemini/antigravity/conversations/*.db`, table `gen_metadata`, protobuf field 1.4: 2 input, 5 cache, 3 output, 10 thinking). It writes:
+- `data.json`: tokens and estimated cost per AI and in total (API prices in `PRICE` at the top of the script; Codex only keeps a total, so its split is an assumption: say so), projects, conversations, messages, filler words, swear words, insults, "thanks" count, peak hour, worst day.
+- `prompts.json` and `candidates.json`: **the user's own messages**, quote candidates (short sentences with a swear word) and short messages (typo candidates). **Private. Never commit or publish them.**
+Messages are deduplicated and the long context summaries the AIs write themselves are dropped: they quote the user and would double every count.
+
+### 2. Write the texts with the user
+Read `data.json` and `candidates.json`, then propose the screens in `wrap/posters/posters.json` (format: `examples/posters-example.json`). **Show the picks to the user before rendering.**
+- Numbers: round big ones the French way ("8,2 Md" = milliards, not millions) and keep the exact figure in the line under it.
+- Quotes and worst prompts: **word for word**, from the real messages, across all AIs (say which AI each one was sent to). Swear words are fine if the user wants them (it is their own history), but never show API keys, passwords, emails, phone numbers, client names, friends' names or anything about someone else.
+- Funny screens that work: spelling age ("7 ans" because of the worst typos), the dictator club (how bossy they are: "vas-y", "fais tout", zero "merci"), the twin (who they sound like: their "Jarvis", their number of projects), the worst day as a "conversation report".
+
+### 3. Art direction (reverse engineered from Spotify Wrapped 2025 and other year-in-review campaigns)
+- **One idea per screen**: a small bold title, one giant number or word, one context line, lots of empty space. Alternate cream `#F3EEE3` and charcoal `#2A2928` backgrounds; one loud colour per screen (coral, green, red, yellow, purple, blue).
+- **Graphic motifs**: concentric striped arcs, diagonal stripe bundles, a checkerboard band, one thin hand-drawn wire; labels in white or black boxes; footer band with the credit. Motifs must never cover text: shorten them rather than moving them somewhere random.
+- **Every illustration is a real image, never pasted raw.** The treatment:
+  1. *Cut-out* ("détourage"): `swiftc -O posters/cutout.swift -o posters/cutout` once (macOS, Apple Vision), then `posters/cutout in.jpg out.png`.
+  2. *Duotone* ("bichromie"), optionally 3 tones, in the colours of that screen, plus a *halftone* dot screen ("trame de points") for the printed-poster look and light grain: `HT=6 python3 posters/stylise.py out.png styled.png '#141413' '#A4E03A' 12 '#141413'` (dark, light, outline width, outline colour, optional crop `l,t,r,b`, optional mid tone; `HT=0` = no dots, `GAM` brightens before the dots). Drop the dots when the face expression is the joke (memes).
+  3. *Sticker outline*: a thick cream or black contour around the cut-out.
+  4. *Mask / frame*: the photo inside a shape (arch for the club, circle, framed square) or a meme rebuilt with its caption rewritten.
+  5. *Placement*: a cut flat edge must sit on something (the footer, a title box), never float in the middle; a face looks toward the text (mirror it if needed); text can pass in front of the subject for depth.
+- **Photos**: ask the user first, they often have the perfect meme. Otherwise use free images (Openverse, Wikimedia Commons: CC0, CC BY, public domain) and list the credits in your reply. Ask before using a photo of a real private person.
+- **Logos**: the real app icons, copied from the installed apps with `bash posters/logos.sh wrap/posters/logos` (no logo is shipped in this repo). Show them alone, aligned, no white tile behind.
+
+### 4. Render, check, deliver
+```bash
+python3 posters/build.py wrap/posters/posters.json && node posters/shot.mjs wrap/posters
+```
+Make a contact sheet and **look at every poster**: no text cut or hidden, nothing overlapping, photos aligned. Then copy the PNGs to the phone (iCloud Drive or `osascript -e 'tell application "Photos" to import {POSIX file "/abs/file.png"} skip check duplicates true'`).
 
 ## Changing the look
 `template/story.html` is plain canvas code with one `render(t)` function, so any frame can be rendered at any time. Cards are in the `C2` object; their order and length in beats is the `plan` list; `DROP_ORDER` says which cards go first when time is short. Texts for each language are in `L`. Keep `CREDIT`.

@@ -11,6 +11,11 @@ It reads your Claude Code history **on your own machine**, finds the beats of th
 ![Frames](docs/frames.jpg)
 *(sample data, "Alex" is fictional)*
 
+**New: the poster series.** Spotify-Wrapped-style story posters that roast how you talk to *all* your AIs (Claude, Codex, Antigravity): tokens and what they would cost, favourite words, swear words, worst prompts, worst day, your dictator club, your twin. Real photos, cut out and printed in duotone halftone. Say `Make my Wrapped posters` / `Fais mes affiches Wrapped`.
+
+![Posters](docs/posters.jpg)
+*(sample data, photos left out)*
+
 ---
 
 ## 🇬🇧 How to use
@@ -47,6 +52,7 @@ Il faut `ffmpeg`, Node.js 18+ et Python 3. Le premier lancement installe le rest
 
 ## Credits
 - Idea, design and process: **Nabih**. Please keep the small "claude wrap · by Nabih" line in the story 🙏
+- Posters: app icons are copied from the apps installed on your own Mac, never shipped here. Photos you add stay yours: use your own, or free ones (CC0 / CC BY / public domain) and credit them.
 - Fonts: [Archivo](https://fonts.google.com/specimen/Archivo) and [Instrument Serif](https://fonts.google.com/specimen/Instrument+Serif), SIL Open Font License (downloaded by `setup.sh`).
 - Bring your own music: use a song you have the right to use; the posted video is silent and the music comes from Instagram's own library.
 - Fan project, **not affiliated with Anthropic**. "Claude" is a trademark of Anthropic. The spark in the intro is a drawn interpretation, not the official logo file.
