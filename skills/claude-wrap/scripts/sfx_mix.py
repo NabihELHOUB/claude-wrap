@@ -102,7 +102,9 @@ for c in C['cues']:
     w = int(0.05 * SR); rms = lambda q: np.sqrt((q ** 2).mean()) + 1e-9
     loudest = max(rms(z[i:i + w]) for i in range(0, max(1, len(z) - w), w))
     if end >= body and len(z) > 4 * w and 20 * np.log10(rms(z[-w:]) / loudest) > -15:   # the file itself stops while still loud
-        if kind == 'voice':   # a voice that stops loud was cut mid-word by whoever uploaded it: a fade would eat the last syllable
+        if c.get('until') is not None:   # stopped on purpose after its last word: a normal 0.25 s fade
+            fo = int(min(0.25, len(z) / SR * 0.45) * SR)
+        elif kind == 'voice':   # a voice that stops loud was cut mid-word by whoever uploaded it: a fade would eat the last syllable
             fo = int(0.03 * SR)
             print(f"!! {c['file']}: the voice stops while still loud, the file was probably cut inside its last word. "
                   f"Listen to the end, and take the line from a longer version of the same meme")
