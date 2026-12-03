@@ -84,6 +84,17 @@ The edit is only funny if the memes are the ones the viewer's friends send each 
 5. **Check every meme before using it:** open the image and look at it; transcribe every sound (a file's name can lie). Drop anything racist, sexist, homophobic or hateful even if it is "just a meme" (one « ferme ta gueule » clip found for Nabih had racist lines: thrown away), anything sexual, and any photo of a private person. Public figures and well-known meme templates are fine.
 6. **Treatment:** memes keep their face readable (no halftone dots), printed like a photo (white frame, a piece of tape, offset shadow, one light sweep as it lands), and they land 0.5-1 s after the card's message, with their sound. Download into `wrap/memes/` and `wrap/sfx/`, never into this repo, and list where each one comes from in your reply.
 
+### 4d. Scenes borrowed from every kind of Wrapped (the ultimate cut)
+Taken from the best year-in-reviews on GitHub, not only the AI ones (Spotify clones, GitHub Unwrapped by Remotion, GitHub Skyline, WrapYourGit, Chesswrap, Plex/Jellyfin rewinds, WhatsApp/iMessage wrappeds, the wrapped-video skill of iart-ai), and rewritten in this roast style:
+- **Crescendo.** Small context first, the most personal number as the climax, held longest; never open on the biggest number. End on a frame that holds still (the screenshot people share), after a confetti burst.
+- **The count-up.** The hero number rolls up to its value in ~0.5 s (exponential ease), landing on the beat and on the "wow". It is the signature move of every Wrapped.
+- **An equivalence** under the big number, so it means something: tokens ≈ N times all the Harry Potter books (~1.44 M tokens for the 7 books).
+- **The podium.** The AIs ranked like a top 3 (rank 1 in the middle, tallest bar in the accent colour), percentages counting up, the real app tiles landing on top in 3D.
+- **A curve that tells a story** (the Elo graph of Chesswrap, upside down): "my patience in 2026", one point per week from `calendar` (swear words), flat at 100 % then the crash, "0 %" slammed on the bottom with a "bruh".
+- **The year as a city** (GitHub Skyline, WrapYourGit): the calendar printed on the ground (7 days × the weeks, empty days visible: that is the joke), one building per active day, height = messages, the record day in the accent colour; the camera flies down the avenue from January to the busiest month. Lines: "January → August: 1 message", then "November: 812 messages", then the record.
+- The code of these scenes, ready to adapt: `examples/ultimate-scenes.js`.
+- **Fun facts with a comparison** (Plex/iMessage wrappeds): binge sessions (the longest session), the latest-night prompt, "you're #1 of your AIs".
+
 ### 5. Check stills before the full render
 ```bash
 node scripts/render.mjs wrap/page stills wrap/stills 0.3 1.5 2.5 3.5 4.5 5.5 6.5 7.5 8.5 9.5 10.5 11.5 12.5 13.5 14.6

@@ -249,7 +249,7 @@ data = dict(lang=a.lang, since=SINCE or None, ai={k: {x: y for x, y in v.items()
             swear_total=sum(n for _, n in count(LISTS['swear'] + LISTS['insult'])), thanks=count(LISTS['thanks']),
             peak_hour=max(range(24), key=lambda h: hours[h]),
             worst_day=dict(date=worst[0], messages=worst[1][0], swear=worst[1][1], thanks=worst[1][2]) if worst else None,
-            extra=X)
+            extra=X, calendar={d: v[:2] for d, v in sorted(days.items())})   # per day: [messages, swear words] (the city and the patience curve)
 json.dump(data, open(os.path.join(a.out, 'data.json'), 'w'), ensure_ascii=False, indent=1)
 json.dump(dict(first_prompt=first, quotes=quotes[:400], typos=typos[:600], projects=all_projects), open(os.path.join(a.out, 'candidates.json'), 'w'), ensure_ascii=False, indent=1)
 print(json.dumps(data, ensure_ascii=False, indent=1))
