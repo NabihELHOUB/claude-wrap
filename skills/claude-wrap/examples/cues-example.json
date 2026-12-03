@@ -1,0 +1,62 @@
+{
+ "sfx_dir": "wrap/sfx",
+ "cues": [
+  {
+   "t": 0.0,
+   "file": "vine-boom.wav",
+   "kind": "impact",
+   "align": "onset",
+   "tail": 0.4
+  },
+  {
+   "t": 3.3,
+   "file": "whoosh.wav",
+   "kind": "ui",
+   "align": "hit"
+  },
+  {
+   "t": 5.47,
+   "file": "anime-wow.wav",
+   "kind": "voice",
+   "align": "hit",
+   "until": 0.95
+  },
+  {
+   "t": 6.01,
+   "file": "camera-shutter.flac",
+   "kind": "tex"
+  },
+  {
+   "t": 6.62,
+   "file": "cestvrai.mp3",
+   "kind": "voice",
+   "align": "word:vrai"
+  },
+  {
+   "t": 9.0,
+   "file": "fahhhhh.mp3",
+   "kind": "voice",
+   "align": "hit",
+   "speed": 1.2
+  },
+  {
+   "t": 12.36,
+   "file": "oh-my-god-vine.wav",
+   "kind": "voice",
+   "align": "word:god",
+   "tail": 0.2
+  },
+  {
+   "t": 13.3,
+   "file": "abidal-le-mec-il-a-pas.wav",
+   "kind": "voice",
+   "align": "onset"
+  },
+  {
+   "t": 14.88,
+   "file": "abidal-non-tes-trompe.wav",
+   "kind": "voice",
+   "align": "onset"
+  }
+ ]
+}

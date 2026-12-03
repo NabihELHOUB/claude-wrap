@@ -16,6 +16,9 @@ It reads your Claude Code history **on your own machine**, finds the beats of th
 ![Posters](docs/posters.jpg)
 *(sample data, photos left out)*
 
+**New: memes from your own internet.** Claude looks up the memes and soundboard sounds of *your* country for each card, the way a human editor would: what is trending on X, the clean template on Google Images, the sound on myinstants. A French user gets French Snap/Twitter memes, an American or British user gets the English ones. Every sound is transcribed and checked so no word gets cut, and anything hateful is thrown away.
+*Nouveau : les mèmes de ton pays. Claude va chercher sur X, Google Images et myinstants les mèmes et les sons du moment de ton pays (mèmes Snap FR pour un Français, mèmes US/UK pour un Américain ou un Anglais) et les place sur chaque carte, avec le son calé sur l'image.*
+
 ---
 
 ## 🇬🇧 How to use
