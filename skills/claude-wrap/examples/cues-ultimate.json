@@ -1,0 +1,255 @@
+{
+ "_": "Nabih's sound cut of the ultimate video, in BEATS (beat 8 = the drop). ultimate/build.py --cues turns it into seconds on the user's own song. The files are Nabih's French soundboard: swap each voice for the meme of the user's country (SKILL.md 4c, 6b), keep the ui/tex/impact ones.",
+ "sfx_dir": "../sfx",
+ "cues": [
+  {
+   "beat": 0.012,
+   "file": "vine-boom.wav",
+   "kind": "impact",
+   "align": "onset",
+   "gain": -2
+  },
+  {
+   "beat": 4.001,
+   "file": "record-scratch.wav",
+   "kind": "impact",
+   "align": "onset",
+   "tail": 0.1,
+   "gain": -3
+  },
+  {
+   "beat": 5.231,
+   "file": "abidal-le-mec-il-a-pas.wav",
+   "kind": "voice",
+   "align": "onset"
+  },
+  {
+   "beat": 7.114,
+   "file": "whoosh.wav",
+   "kind": "ui",
+   "align": "hit"
+  },
+  {
+   "beat": 9.164,
+   "file": "synth__soft_landing_thump.flac",
+   "kind": "tex"
+  },
+  {
+   "beat": 9.425,
+   "file": "synth__soft_landing_thump.flac",
+   "kind": "tex"
+  },
+  {
+   "beat": 9.686,
+   "file": "synth__soft_landing_thump.flac",
+   "kind": "tex"
+  },
+  {
+   "beat": 12.929,
+   "file": "synth__soft_landing_thump.flac",
+   "kind": "tex"
+  },
+  {
+   "beat": 13.526,
+   "file": "synth__soft_landing_thump.flac",
+   "kind": "tex"
+  },
+  {
+   "beat": 14.122,
+   "file": "synth__soft_landing_thump.flac",
+   "kind": "tex"
+  },
+  {
+   "beat": 18.687,
+   "file": "anime-wow.wav",
+   "kind": "voice",
+   "align": "hit",
+   "until": 0.95
+  },
+  {
+   "beat": 20.83,
+   "file": "mixkit__nikon-camera-shutter-1434.flac",
+   "kind": "tex"
+  },
+  {
+   "beat": 25.809,
+   "file": "synth__soft_landing_thump.flac",
+   "kind": "tex"
+  },
+  {
+   "beat": 25.995,
+   "file": "synth__soft_landing_thump.flac",
+   "kind": "tex"
+  },
+  {
+   "beat": 26.182,
+   "file": "synth__soft_landing_thump.flac",
+   "kind": "tex"
+  },
+  {
+   "beat": 30.21,
+   "file": "cestvrai.mp3",
+   "kind": "voice",
+   "align": "word:vrai"
+  },
+  {
+   "beat": 32.204,
+   "file": "mixkit__camera-shutter-click-1133.flac",
+   "kind": "tex"
+  },
+  {
+   "beat": 37.328,
+   "file": "bruh.wav",
+   "kind": "voice",
+   "align": "onset"
+  },
+  {
+   "beat": 40.802,
+   "file": "abidal-le-mec-il-a-pas.wav",
+   "kind": "voice",
+   "align": "onset"
+  },
+  {
+   "beat": 43.747,
+   "file": "abidal-non-tes-trompe-entier.wav",
+   "kind": "voice",
+   "align": "onset"
+  },
+  {
+   "beat": 48.428,
+   "file": "mixkit__nikon-camera-shutter-1434.flac",
+   "kind": "tex"
+  },
+  {
+   "beat": 53.513,
+   "file": "fahhhhh.mp3",
+   "kind": "voice",
+   "align": "hit",
+   "speed": 1.2
+  },
+  {
+   "beat": 54.445,
+   "file": "mixkit__nikon-camera-shutter-1434.flac",
+   "kind": "tex"
+  },
+  {
+   "beat": 55.563,
+   "file": "mixkit__camera-shutter-click-1133.flac",
+   "kind": "tex"
+  },
+  {
+   "beat": 58.005,
+   "file": "mixkit__paper-quick-slice-2384.flac",
+   "kind": "ui",
+   "align": "hit"
+  },
+  {
+   "beat": 58.545,
+   "file": "allo-ouais-cest-greg.mp3",
+   "kind": "voice",
+   "align": "onset"
+  },
+  {
+   "beat": 59.701,
+   "file": "mixkit__nikon-camera-shutter-1434.flac",
+   "kind": "tex"
+  },
+  {
+   "beat": 62.124,
+   "file": "whoosh.wav",
+   "kind": "ui",
+   "align": "hit"
+  },
+  {
+   "beat": 63.69,
+   "file": "denis_ha.mp3",
+   "kind": "voice",
+   "align": "hit"
+  },
+  {
+   "beat": 68.443,
+   "file": "mixkit__camera-shutter-click-1133.flac",
+   "kind": "tex"
+  },
+  {
+   "beat": 70.739,
+   "file": "synth__soft_landing_thump.flac",
+   "kind": "tex"
+  },
+  {
+   "beat": 70.944,
+   "file": "synth__soft_landing_thump.flac",
+   "kind": "tex"
+  },
+  {
+   "beat": 71.149,
+   "file": "synth__soft_landing_thump.flac",
+   "kind": "tex"
+  },
+  {
+   "beat": 71.354,
+   "file": "synth__soft_landing_thump.flac",
+   "kind": "tex"
+  },
+  {
+   "beat": 71.559,
+   "file": "synth__soft_landing_thump.flac",
+   "kind": "tex"
+  },
+  {
+   "beat": 72.603,
+   "file": "mixkit__nikon-camera-shutter-1434.flac",
+   "kind": "tex"
+  },
+  {
+   "beat": 77.686,
+   "file": "oh-my-god-vine.wav",
+   "kind": "voice",
+   "align": "word:god",
+   "tail": 0.2
+  },
+  {
+   "beat": 86.014,
+   "file": "whoosh.wav",
+   "kind": "ui",
+   "align": "hit"
+  },
+  {
+   "beat": 88.232,
+   "file": "vine-boom.wav",
+   "kind": "impact",
+   "align": "onset",
+   "tail": 0.4,
+   "gain": -3
+  },
+  {
+   "beat": 93.006,
+   "file": "mixkit__paper-slide-1530.flac",
+   "kind": "tex"
+  },
+  {
+   "beat": 95.986,
+   "file": "ding.wav",
+   "kind": "ui",
+   "align": "onset"
+  },
+  {
+   "beat": 101.093,
+   "file": "snapchat-notification.wav",
+   "kind": "ui",
+   "align": "onset"
+  },
+  {
+   "beat": 105.117,
+   "file": "whoosh.wav",
+   "kind": "ui",
+   "align": "hit"
+  },
+  {
+   "beat": 107.431,
+   "file": "snapchat-notification.wav",
+   "kind": "ui",
+   "align": "onset"
+  }
+ ]
+}

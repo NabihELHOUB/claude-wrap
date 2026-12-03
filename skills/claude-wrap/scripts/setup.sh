@@ -6,6 +6,8 @@ command -v ffmpeg >/dev/null || { echo "Install ffmpeg first (macOS: brew instal
 command -v node >/dev/null || { echo "Install Node.js 18+ first"; exit 1; }
 python3 -c "import numpy" 2>/dev/null || python3 -m pip install --user numpy
 [ -d "$HERE/node_modules/playwright-core" ] || (cd "$HERE" && npm init -y >/dev/null && npm i -s playwright-core)
+# three.js for the 3D scenes of the ultimate cut (ultimate/story.html)
+[ -d "$HERE/node_modules/three" ] || (cd "$HERE" && npm i -s three@0.170.0)
 # Chrome is used if installed; otherwise fetch Playwright's Chromium
 [ -d "/Applications/Google Chrome.app" ] || (cd "$HERE" && npx -y playwright-core install chromium)
 # Fonts (SIL Open Font License): Archivo + Instrument Serif Italic, latin subset

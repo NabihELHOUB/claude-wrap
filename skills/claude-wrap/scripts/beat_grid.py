@@ -53,7 +53,7 @@ else:
 seg0 = max(0.0, drop_t - 0.3)
 def score(P, ph):
     ts = np.arange(ph, D - 0.05, P); ts = ts[ts >= seg0]
-    idx = (ts * FPS).astype(int)
+    idx = (ts * FPS).astype(int); idx = idx[idx < len(on_b)]   # the song may be shorter than --duration
     return on_b[idx].mean() + 0.3 * on_f[idx].mean() if len(idx) else 0
 def fit(bpms, phase_step):
     best = None

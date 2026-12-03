@@ -95,6 +95,15 @@ Taken from the best year-in-reviews on GitHub, not only the AI ones (Spotify clo
 - The code of these scenes, ready to adapt: `examples/ultimate-scenes.js`.
 - **Fun facts with a comparison** (Plex/iMessage wrappeds): binge sessions (the longest session), the latest-night prompt, "you're #1 of your AIs".
 
+### 4e. The ultimate cut, ready to build (~55-60 s, Nabih's own video)
+When the user wants "the ultimate one", "the long version" or "the same as Nabih's", build `ultimate/story.html` instead of the 15 s template. Same steps, other files:
+1. Stats: `python3 posters/collect.py -o wrap/posters --since <year>-01-01` (the whole year: calendar, extra roast numbers). Song: `python3 scripts/beat_grid.py song.mp3 --start <s> --duration 62 -o wrap/timing60.json` (the song needs ~60 s after the start).
+2. Texts: copy `examples/ultimate-texts.json` to `wrap/ultimate-texts.json`. Keys are Nabih's French lines; values are what is shown. Every number line (tokens, quiz, swear words, insults, fillers, "you're right", podium, patience, city, receipt, year) is rewritten by the build from the data; only put a key in the file to override it. **Rewrite with the user** the personal ones the build lists at the end (age in spelling + typos, project names, worst prompt, "Ta gueule ×3" quote, the bossy title, the twin, the "Claude make no mistake" screen). English user: translate every value, keep the keys.
+3. Pictures: one file per slot in `wrap/img/` (png/jpg/webp, cut-outs with a transparent background). The slot list is at the top of `ultimate/build.py` (icons, money stack, yelling profile, insult cut-out, dictator, twin meme, 3 of the user's posters, 8 memes). Memes come from the user's own internet (4c). A missing slot is simply left empty.
+4. Build: `python3 ultimate/build.py --data wrap/posters/data.json --timing wrap/timing60.json --texts wrap/ultimate-texts.json --images wrap/img --song song.mp3 --out wrap/ultimate [--lang en] [--cues wrap/cues-ultimate.json]`. The drop lands on beat 8 and every cut on a beat of the user's song.
+5. Stills (step 5, with times up to ~55 s), then `MB=4 node scripts/render.mjs wrap/ultimate video wrap/ultimate.mp4 30` (motion blur, ~10 min) and `bash scripts/finish.sh wrap/ultimate.mp4 wrap/ultimate wrap/claude-wrap-ultimate`. Stay under 60 s for an Instagram story.
+6. Sounds (optional): `examples/cues-ultimate.json` is Nabih's sound cut written in beats. Swap each voice for a meme of the user's country (keep the whooshes, shutters, thumps), pass it with `--cues`, and mix `wrap/ultimate/cues.json` with `scripts/sfx_mix.py` (6b).
+
 ### 5. Check stills before the full render
 ```bash
 node scripts/render.mjs wrap/page stills wrap/stills 0.3 1.5 2.5 3.5 4.5 5.5 6.5 7.5 8.5 9.5 10.5 11.5 12.5 13.5 14.6

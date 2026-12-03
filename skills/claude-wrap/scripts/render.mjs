@@ -2,6 +2,7 @@
 // Films the story frame by frame with headless Chrome, then encodes with ffmpeg.
 //   node render.mjs <page-dir> video <out.mp4> [fps=30]
 //   node render.mjs <page-dir> stills <out-dir> 0.5 2.1 6.3 ...
+//   MB=4 node render.mjs ...   motion blur (4 sub-frames per frame) for pages that support it (ultimate/story.html)
 import { chromium } from 'playwright-core';
 import { spawn } from 'node:child_process';
 import { writeFileSync, mkdirSync } from 'node:fs';
@@ -14,7 +15,7 @@ try { browser = await chromium.launch({ channel: 'chrome', headless: true, args:
 catch { browser = await chromium.launch({ headless: true, args: ['--allow-file-access-from-files'] }); }
 const page = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
 page.on('pageerror', e => console.error('PAGE ERROR', e.message));
-await page.goto(pathToFileURL(path.resolve(dir, 'story.html')).href + '?render');
+await page.goto(pathToFileURL(path.resolve(dir, 'story.html')).href + '?render' + (process.env.MB ? '&mb=' + process.env.MB : ''));
 await page.evaluate(() => window.ready);
 const info = await page.evaluate(() => window.TIMELINE);
 const grab = async (t) => Buffer.from(await page.evaluate((t) => { window.render(t); return document.getElementById('c').toDataURL('image/jpeg', 0.93).slice(23); }, t), 'base64');

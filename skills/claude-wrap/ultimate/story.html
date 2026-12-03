@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Archivo;src:url(fonts/archivo.woff2) format('woff2');font-weight:100 900;font-stretch:62% 125%}
+@font-face{font-family:Serif;src:url(fonts/serif-italic.woff2) format('woff2');font-style:italic}
+html,body{margin:0;background:#000;overflow:hidden}
+canvas{display:block}
+body.preview{display:grid;place-items:center;height:100vh}
+body.preview canvas{height:96vh;width:auto}
+</style></head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+window.THREE=THREE;window.RoomEnvironment=RoomEnvironment;
+</script>
+<script src="u-data.js"></script>
+<script>
+// Claude Wrapped 2026, v3 — same art direction as the poster series:
+// real cut-out photos in duotone halftone, real app icons, tape, torn paper, checkerboards, zigzags, arcs, stripes.
+// Cut on the real hits of the GTA remix (gta15.wav). Words stay between y=260 and y=1560 (Instagram safe zone).
+const W=1080,H=1920;
+const D=window.UDATA||{t:{},n:{}};const T=k=>(D.t&&k in D.t)?D.t[k]:k;   // every text of the story comes from u-data.js (built by ultimate/build.py)
+const CR='#F3EEE3',DK='#2A2928',INK='#141413',CO='#D97757',GR='#A4E03A',PU='#8C8CFF',RE='#E5483B',YE='#F2C230',BL='#3D5BFF';
+const cv=document.getElementById('c'),x=cv.getContext('2d');
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)), pr=(t,a,d)=>cl((t-a)/d);
+const eOut=p=>1-Math.pow(1-p,3), eExpo=p=>p>=1?1:1-Math.pow(2,-10*p), eIn=p=>p*p*p,
+  eBack=p=>{const c1=2.4,c3=c1+1;return p<=0?0:1+c3*Math.pow(p-1,3)+c1*Math.pow(p-1,2)};
+function rnd(s){return()=>{s=(s*16807)%2147483647;return s/2147483647}}
+// ---------- images (real photos, cut out and styled like the posters)
+const NAMES=['claude','codex','antigravity','billets-s','profil-s','singe-s','landorly-s','napoleon-s','cri-s','megaphone-s','tony','s03b-grosmots','s08-jumeau','s04-age','m-bescherelle','m-ribery','m-putain','m-6euros','m-galaxy','m-zuck','m-forsure','m-wazo'];
+const I={};
+const loadImgs=Promise.all(NAMES.map(n=>new Promise(r=>{const im=new Image();im.onload=()=>{I[n]=im;r()};im.onerror=()=>r();im.src='img/'+n+'.png'})));
+// halftone dot pattern
+function dotsPattern(col,size=18,r=5){const c=document.createElement('canvas');c.width=c.height=size;const g=c.getContext('2d');g.fillStyle=col;g.beginPath();g.arc(size/2,size/2,r,0,7);g.fill();return x.createPattern(c,'repeat')}
+let HT_INK,HT_CR;
+// ---------- type
+function F(size,w=900,st='expanded'){x.font=`${w} ${size}px Archivo`;x.fontStretch=st;x.letterSpacing='0px'}
+function S(size){x.font=`italic 400 ${size}px Serif`;x.fontStretch='normal';x.letterSpacing='0px'}
+function fitSize(str,size,maxW,set){set(size);const w=x.measureText(str).width;return w>maxW?size*maxW/w:size}
+// big line rising from a clip line with motion blur (ULT style)
+function rise(str,X,Y,size,col,t0,lt,o={}){
+  const set=o.serif?S:(s)=>F(s,o.w||900,o.st||'expanded'); size=fitSize(str,size,o.maxW||W-150,set);
+  const p=eExpo(pr(lt,t0,o.d||0.4)); if(p<=0)return;
+  x.save();x.beginPath();x.rect(0,Y-size*0.95,W,size*1.2);x.clip();set(size);
+  const bl=(1-p)*22;if(bl>0.6)x.filter=`blur(${bl}px)`;
+  if(o.stroke){x.lineWidth=o.stroke;x.strokeStyle=o.strokeCol||INK;x.lineJoin='round';x.textAlign=o.align||'center';x.strokeText(str,X,Y+(1-p)*size)}
+  x.fillStyle=col;x.textAlign=o.align||'center';x.fillText(str,X,Y+(1-p)*size);x.restore();
+}
+// slam: big to normal with blur
+function slam(str,X,Y,size,col,t0,lt,o={}){
+  const set=o.serif?S:(s)=>F(s,o.w||900,o.st||'expanded'); size=fitSize(str,size,o.maxW||W-150,set);
+  const p=pr(lt,t0,o.d||0.22); if(p<=0)return;
+  let s=1+(1-eOut(p))*0.9,sx=s,sy=s,bl=(1-eOut(p))*16;
+  if(o.stretch){sx=0.75+0.25*eOut(p);sy=1+(1-eBack(p))*-1+ (1-eOut(p))*0.9;sy=Math.max(0.05,eBack(p)*(1+(1-eOut(p))*0.7));bl=0}   // squash & stretch: grows tall, settles with overshoot
+  if(o.flipIn){sx=1;sy=Math.max(0.02,eBack(p));bl=0}                                   // flip swap: rotates in on the X axis
+  if(o.flipOut){const q=pr(lt,o.flipOut,0.09);sy*=1-eIn(q);if(q>=1)return}
+  x.save();x.translate(X,Y);x.rotate((o.rot||0)+(o.stretch||o.flipIn?0:(1-eOut(p))*(o.spin||0.15)));x.scale(sx,sy);set(size);if(bl>0.6)x.filter=`blur(${bl}px)`;x.globalAlpha=cl(p*3);
+  x.textAlign='center';x.textBaseline='middle';
+  if(o.stroke){x.lineWidth=o.stroke;x.strokeStyle=o.strokeCol||INK;x.lineJoin='round';x.strokeText(str,0,0)}
+  if(o.shadow){x.fillStyle=o.shadow;x.fillText(str,10,10)}
+  x.fillStyle=col;x.fillText(str,0,0);x.restore();
+}
+// letter cascade: each letter drops in with a twist, 25 ms apart
+function cascade(str,X,Y,size,col,t0,lt,o={}){
+  const set=(s)=>F(s,o.w||900,o.st||'normal');size=fitSize(str,size,o.maxW||W-150,set);set(size);
+  const tw=x.measureText(str).width;let cx=X-tw/2;
+  for(let i=0;i<str.length;i++){const ch=str[i],cw=x.measureText(ch).width;const p=pr(lt,t0+i*0.03,0.28);
+    if(p>0){x.save();x.translate(cx+cw/2,Y-(1-eOut(p))*160);x.rotate((1-eOut(p))*(i%2?0.5:-0.5));x.scale(eBack(p),eBack(p));
+      x.textAlign='center';x.textBaseline='middle';if(o.stroke){x.lineWidth=o.stroke;x.strokeStyle=o.strokeCol||INK;x.lineJoin='round';x.strokeText(ch,0,0)}
+      x.fillStyle=col;x.fillText(ch,0,0);x.restore()}
+    cx+=cw}
+}
+// label box (black or cream box, bold wide type), pops with a tilt
+function label(str,X,Y,size,bg,fg,rot,t0,lt,o={}){
+  const p=pr(lt,t0,0.32);if(p<=0)return;const s=eBack(p);
+  if(o.serif)S(size);else F(size,800,'expanded');const w=x.measureText(str).width;
+  x.save();x.translate(X,Y);x.rotate(rot+(1-eOut(p))*0.25);x.scale(s,s);
+  const al=o.align||'left',ox=al==='center'?-w/2-22:0;
+  x.fillStyle=bg;x.fillRect(ox,-size*0.95,w+44,size*1.3);
+  x.fillStyle=fg;x.textAlign='left';x.textBaseline='alphabetic';x.fillText(str,ox+22,size*0.1);x.restore();
+}
+// ---------- graphic motifs
+function bg(c){x.fillStyle=c;x.fillRect(0,0,W,H)}
+function checker(y,h,s,a,b,phase=0){x.fillStyle=b;x.fillRect(0,y,W,h);x.fillStyle=a;for(let r=0;r*s<h;r++)for(let c=-2;c*s<W+2*s;c++){if((r+c)%2)continue;x.fillRect(c*s+(phase%(2*s)),y+r*s,s,Math.min(s,h-r*s))}}
+function zig(y,col,amp=34,step=60,phase=0,lw=26){x.save();x.strokeStyle=col;x.lineWidth=lw;x.lineJoin='round';x.beginPath();for(let X=-2*step;X<=W+2*step;X+=step){const k=Math.round((X-phase%(2*step))/step);x.lineTo(X+phase%(2*step),y+(k%2?amp:-amp))}x.stroke();x.restore()}
+function stripes(X,Y,rot,cols,h,w=60,gap=110,slide=0){x.save();x.translate(X,Y);x.rotate(rot);cols.forEach((c,i)=>{x.fillStyle=c;x.fillRect(i*gap,-h*(1-slide),w,h)});x.restore()}
+function rings(cx,cy,rs,cols,w,grow=1){x.save();x.lineWidth=w;rs.forEach((r,i)=>{x.strokeStyle=cols[i%cols.length];x.beginPath();x.arc(cx,cy,Math.max(1,r*grow),0,7);x.stroke()});x.restore()}
+function burst(cx,cy,r1,r2,n,fill,rot){x.beginPath();for(let i=0;i<2*n;i++){const r=i%2?r2:r1,a=rot+i*Math.PI/n;x.lineTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r)}x.closePath();x.fillStyle=fill;x.fill()}
+function wire(col,pts,p=1){x.save();x.strokeStyle=col;x.lineWidth=4;x.lineCap='round';x.setLineDash([3000]);x.lineDashOffset=3000*(1-p);x.beginPath();x.moveTo(pts[0],pts[1]);x.bezierCurveTo(pts[2],pts[3],pts[4],pts[5],pts[6],pts[7]);x.stroke();x.restore()}
+function tornRect(X,Y,w,h,seed,jag=12){const r=rnd(seed);x.beginPath();const n=24;for(let i=0;i<=n;i++)x.lineTo(X+w*i/n,Y+r()*jag);for(let i=0;i<=8;i++)x.lineTo(X+w-r()*jag*0.6,Y+h*i/8);for(let i=n;i>=0;i--)x.lineTo(X+w*i/n,Y+h-r()*jag);for(let i=8;i>=0;i--)x.lineTo(X+r()*jag*0.6,Y+h*i/8);x.closePath()}
+function tape(cx,cy,w,rot,seed=3){x.save();x.translate(cx,cy);x.rotate(rot);x.globalAlpha=0.85;x.fillStyle=CR;tornRect(-w/2,-28,w,56,seed,7);x.fill();x.restore()}
+// photo with the poster's offset print shadow, popping in with a wobble
+function photo(n,cx,cy,w,rot,t0,lt,o={}){
+  const im=I[n];if(!im)return;const p=pr(lt,t0,o.d||0.35);if(p<=0)return;
+  const s=o.noPop?1:eBack(p),h=w*im.height/im.width;
+  const dx=(1-eOut(p))*(o.fx||0),dy=(1-eOut(p))*(o.fy||0);
+  x.save();x.translate(cx+dx,cy+dy);x.rotate(rot+(1-eOut(p))*(o.spin||0)+Math.sin(lt*3+cx)*0.015);x.scale(s*(o.flip?-1:1),s);
+  if(o.shadow!==false){x.shadowColor=o.shadow||INK;x.shadowOffsetX=(o.flip?-1:1)*14;x.shadowOffsetY=14}
+  if(o.frame){x.fillStyle=o.frame;x.fillRect(-w/2-10,-h/2-10,w+20,h+20);x.shadowColor='transparent'}
+  x.drawImage(im,-w/2,-h/2,w,h);x.restore();
+}
+// real French memes slapped in like printed photos: white frame, offset shadow, a piece of tape
+function holo2D(w,h,q){if(q<=0||q>=1)return;x.save();x.beginPath();x.rect(-w/2-10,-h/2-10,w+20,h+20);x.clip();x.globalCompositeOperation='screen';
+  const d=(w+h)*1.3,c=-d/2+q*d,g=x.createLinearGradient(c-160,c-160,c+160,c+160);
+  g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(0.35,'rgba(140,140,255,0.35)');g.addColorStop(0.5,'rgba(255,255,255,0.75)');g.addColorStop(0.62,'rgba(242,194,48,0.35)');g.addColorStop(0.75,'rgba(164,224,58,0.25)');g.addColorStop(1,'rgba(255,255,255,0)');
+  x.fillStyle=g;x.fillRect(-w/2-10,-h/2-10,w+20,h+20);x.restore()}
+function meme(n,cx,cy,w,rot,t0,lt,o={}){const im=I[n];if(!im)return;const p=pr(lt,t0,0.22);if(p<=0)return;
+  photo(n,cx,cy,w,rot,t0,lt,{frame:'#fff',d:0.22,spin:o.spin||0.5,shadow:o.shadow||INK});
+  {const h=w*im.height/im.width,q=pr(lt,t0+0.25,0.6);x.save();x.translate(cx,cy);x.rotate(rot+Math.sin(lt*3+cx)*0.015);holo2D(w,h,q);x.restore()}
+  if(p>0.6){const h=w*im.height/im.width;x.save();x.translate(cx,cy);x.rotate(rot);tape(0,-h/2-6,w*0.42,-rot*2+0.06,n.length);x.restore()}}
+// ---------- 3D layer (three.js): glossy app tiles, falling money, poster cards. Rendered offscreen, composited between the 2D layers.
+let G=null;
+function init3D(){const T=window.THREE;if(!T)return;
+  const r=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r.setSize(W,H,false);r.setPixelRatio(1);
+  r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.05;r.outputColorSpace=T.SRGBColorSpace;
+  const sc=new T.Scene();const pm=new T.PMREMGenerator(r);sc.environment=pm.fromScene(new window.RoomEnvironment(),0.04).texture;sc.environmentIntensity=0.55;
+  const cam=new T.PerspectiveCamera(30,W/H,0.1,200);cam.position.set(0,0,20);
+  const key=new T.DirectionalLight(0xffffff,2.2);key.position.set(-4,6,8);sc.add(key);
+  const rimA=new T.PointLight(0xD97757,90,0,1.6),rimB=new T.PointLight(0x3D5BFF,70,0,1.6);sc.add(rimA,rimB);
+  const tex=n=>{const im=I[n];if(!im)return null;const t=new T.Texture(im);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;t.needsUpdate=true;return t};
+  // squircle tile: extruded rounded square, the real icon on the face, bevelled glossy edge
+  const shape=new T.Shape(),a=1,rr=0.46;shape.moveTo(-a+rr,-a);shape.lineTo(a-rr,-a);shape.quadraticCurveTo(a,-a,a,-a+rr);shape.lineTo(a,a-rr);shape.quadraticCurveTo(a,a,a-rr,a);shape.lineTo(-a+rr,a);shape.quadraticCurveTo(-a,a,-a,a-rr);shape.lineTo(-a,-a+rr);shape.quadraticCurveTo(-a,-a,-a+rr,-a);
+  const tg=new T.ExtrudeGeometry(shape,{depth:0.32,bevelEnabled:true,bevelThickness:0.09,bevelSize:0.07,bevelSegments:6,curveSegments:24});tg.center();
+  const uv=tg.attributes.uv,pos=tg.attributes.position;for(let i=0;i<uv.count;i++)uv.setXY(i,(pos.getX(i)+1.07)/2.14,(pos.getY(i)+1.07)/2.14);
+  const tile=(n,edge)=>{const g=new T.Group();const face=new T.MeshPhysicalMaterial({map:tex(n),roughness:0.32,clearcoat:1,clearcoatRoughness:0.12});
+    const side=new T.MeshPhysicalMaterial({color:edge,roughness:0.35,clearcoat:1,clearcoatRoughness:0.2});const m=new T.Mesh(tg,[face,side]);g.add(m);g.visible=false;sc.add(g);return g};
+  const tiles={claude:tile('claude',0xC9643F),codex:tile('codex',0xE8E8F2),antigravity:tile('antigravity',0xF2F2F2)};
+  // money: thin slabs with the real cut-out bills on top
+  const bt=tex('billets-s'),bim=I['billets-s'];const bw=2.4,bh=bim?bw*bim.height/bim.width:1.6;
+  const billMat=new T.MeshStandardMaterial({map:bt,transparent:true,alphaTest:0.4,roughness:0.6,side:T.DoubleSide});
+  const bills=[];for(let i=0;i<16;i++){const m=new T.Mesh(new T.PlaneGeometry(bw,bh,8,2),billMat);m.visible=false;sc.add(m);bills.push(m)}
+  // posters: printed cards with a cream border and thickness
+  // holo foil: the poster stays exactly its own colours; a diagonal rainbow band + glitter sweeps across, and shifts with the card's tilt
+  const HOLO_VS=`varying vec2 vUv;varying vec3 vN;void main(){vUv=uv;vN=normalize(normalMatrix*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`;
+  const HOLO_FS=`uniform sampler2D map;uniform float phase;uniform float amt;varying vec2 vUv;varying vec3 vN;
+    float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+    void main(){vec3 c=texture2D(map,vUv).rgb;float tilt=vN.x*0.6+vN.y*0.4;float d=(vUv.x*0.8+vUv.y)*0.62-phase+tilt*0.5;
+      float band=exp(-pow((fract(d)-0.5)*9.0,2.0));vec3 rb=0.5+0.5*cos(6.2831*(vec3(0.0,0.33,0.67)+d*2.0+vUv.y));
+      float sp=step(0.992,h(floor(vUv*vec2(160.0,280.0))))*band;
+      vec3 o=c+amt*(band*(0.2*rb+0.14)+sp*0.8);gl_FragColor=vec4(min(o,vec3(1.0)),1.0);}`;
+  const card=(n)=>{const im=I[n];const h=im?3.2*im.height/im.width:5.7;const g=new T.Group();
+    const back=new T.Mesh(new T.BoxGeometry(3.45,h+0.25,0.06),new T.MeshBasicMaterial({color:0xF3EEE3,toneMapped:false}));
+    const t=tex(n);t.colorSpace=T.NoColorSpace;
+    const mat=new T.ShaderMaterial({uniforms:{map:{value:t},phase:{value:0},amt:{value:1}},vertexShader:HOLO_VS,fragmentShader:HOLO_FS,toneMapped:false});
+    const f=new T.Mesh(new T.PlaneGeometry(3.2,h),mat);f.position.z=0.035;g.add(back,f);g.userData.mat=mat;g.visible=false;sc.add(g);return g};
+  const posters=[card('s03b-grosmots'),card('s08-jumeau'),card('s04-age')];
+  // the year as a city: GitHub-calendar grid (48 weeks x 7 days), one building per day, height = messages (idea: GitHub Skyline, WrapYourGit)
+  const city=new T.Group();city.visible=false;sc.add(city);const gm=new T.MeshStandardMaterial({color:0x5c5850,roughness:0.85});
+  const bm=new T.MeshStandardMaterial({color:0xF3EEE3,roughness:0.5,metalness:0.05}),hm=new T.MeshStandardMaterial({color:0xD97757,roughness:0.4,emissive:0x5a2010});
+  const tiles2=new T.InstancedMesh(new T.BoxGeometry(0.78,0.08,0.78),gm,MSGDAY.length),mtx=new T.Matrix4();const top=Math.max(...MSGDAY),blds=[];
+  MSGDAY.forEach((m,i)=>{const X=(i%7-3)*0.92,Z=22-Math.floor(i/7)*0.92;   // January near the camera, December far: an avenuemtx.makeTranslation(X,0,Z);tiles2.setMatrixAt(i,mtx);
+    if(m>0){const h=0.2+Math.sqrt(m)*0.34;const b=new T.Mesh(new T.BoxGeometry(0.7,1,0.7),m===top?hm:bm);b.position.set(X,0,Z);b.userData={h,i};city.add(b);blds.push(b)}});
+  // the ground: the year's calendar printed on one plane (empty days stay visible: that is the joke)
+  const gc=document.createElement('canvas'),nw=Math.ceil(MSGDAY.length/7);gc.width=7*40;gc.height=nw*40;const gx=gc.getContext('2d');gx.fillStyle='#1f1e1c';gx.fillRect(0,0,gc.width,gc.height);
+  MSGDAY.forEach((m,i)=>{gx.fillStyle=m?'#D97757':'#4a4740';gx.fillRect((i%7)*40+4,(nw-1-Math.floor(i/7))*40+4,32,32)});
+  const gt=new T.CanvasTexture(gc);gt.colorSpace=T.SRGBColorSpace;gt.anisotropy=8;
+  const ground=new T.Mesh(new T.PlaneGeometry(7*0.92,nw*0.92),new T.MeshBasicMaterial({map:gt,toneMapped:false}));ground.rotation.x=-Math.PI/2;ground.position.set(0,0.01,22-(nw-1)*0.92/2);city.add(ground);
+  G={T,r,sc,cam,rimA,rimB,key,tiles,bills,posters,city,blds};
+}
+const U=179;   // pixels per world unit at z=0 (fov 30, camera at 20)
+const wx=px=>(px-W/2)/U, wy=py=>-(py-H/2)/U;
+function draw3D(){if(!G)return;G.r.render(G.sc,G.cam);x.save();x.globalAlpha=1;x.filter='none';x.shadowColor='transparent';x.drawImage(G.r.domElement,0,0);x.restore()}
+function hide3D(){if(!G)return;Object.values(G.tiles).forEach(g=>g.visible=false);G.bills.forEach(b=>b.visible=false);G.posters.forEach(p=>p.visible=false);if(G.city)G.city.visible=false}
+function lights(lt){G.rimA.position.set(Math.cos(lt*2.2)*7,Math.sin(lt*2.2)*5+2,5);G.rimB.position.set(-Math.cos(lt*1.7)*7,-Math.sin(lt*1.7)*5,4)}
+// a tile flying in from deep space, tumbling, landing with an overshoot, then idling
+function flyTile(g,px,py,size,t0,lt,o={}){const p=pr(lt,t0,o.d||0.42);if(p<=0)return;g.visible=true;const e=eOut(p),b=eBack(p);
+  const s=size/(2*U)*(o.k||1);g.scale.setScalar(s*Math.max(0.01,b));
+  g.position.set(wx(px)+(1-e)*(o.fx||0),wy(py)+(1-e)*(o.fy||0),-(1-e)*30+(o.z||0));
+  g.rotation.set((1-e)*(o.rx||-1.6)+Math.sin(lt*2.1+px)*0.12,(1-e)*(o.ry||Math.PI*2)+Math.sin(lt*1.6+py)*0.22+(o.yaw||0),(1-e)*(o.rz||0.5)+(o.roll||0))}
+// ---------- timing (real hits of the music)
+const B=n=>+(D.beat*n+D.beat_offset).toFixed(3);   // beat n of the song (Tove Lo - Blood In Your Eyes, from 39 s, 111.8 bpm)
+const HITS=Array.from({length:140},(_,k)=>B(k+1));
+const STRONG=[8,16,24,32,40,48,56,64,72,80,88,96,104].map(B),DURATION=B(111),HB=D.beat;
+// v7 (the ultimate cut): 3 more cards (podium 5 beats at 24, patience 5 at 35, the city 7 at 86); R moves a v6 beat to its v7 place
+const R=n=>n+(n>=24?5:0)+(n>=30?5:0)+(n>=76?7:0), BN=n=>B(R(n));
+const MSGDAY=D.calendar.msg, SWWEEK=D.calendar.swweek;
+// v6: 4 new cards inserted (quiz 6 beats at 12, "tu as raison" 6 at 36, boss 6 at 60, receipt 8 at 76); BO = an old beat moved to its new place
+const BO=n=>B(R(n+(n>=12?6:0)+(n>=30?6:0)+(n>=48?6:0)+(n>=58?8:0)));
+function lastHit(t){let h=-9;for(const v of HITS){if(v<=t)h=v;else break}return h}
+const cuts=[];function card(t0,draw,o={}){cuts.push({t0,draw,...o})}
+function kicker(str,col,lt,y=330,bgc=null,fg=null){label(str,80,y,46,bgc||col,fg||(col===INK?CR:INK),-0.03,0,lt)}
+
+// 0 · HOOK, frame 1 already says what this is: CLAUDE WRAPPED 2026, like Spotify Wrapped but for my AIs.
+// No fade from black, the title is on screen at t=0, the 3D tile spins in the op-art rings (Spotify Wrapped 2025 intro)
+function title(str,X,Y,size,col,o={}){const set=s=>F(s,900,o.st||'expanded');size=fitSize(str,size,o.maxW||W-120,set);set(size);
+  x.save();x.translate(X,Y);x.scale(o.k||1,o.k||1);x.textAlign='center';x.textBaseline='middle';
+  if(o.stroke){x.lineWidth=o.stroke;x.strokeStyle=o.strokeCol||INK;x.lineJoin='round';x.strokeText(str,0,0)}
+  if(o.shadow){x.fillStyle=o.shadow;x.fillText(str,12,12)}x.fillStyle=col;x.fillText(str,0,0);x.restore()}
+function opArt(cx,cy,lt,cols){x.save();x.lineCap='butt';for(let j=0;j<13;j++){const r=150+j*66;x.lineWidth=40;x.strokeStyle=cols[j%cols.length];
+  x.setLineDash([r*0.42,r*0.21]);x.lineDashOffset=lt*(j%2?260:-260)+j*30;x.beginPath();x.arc(cx,cy,r,0,7);x.stroke()}x.restore()}
+card(0,lt=>{
+  bg(CR);opArt(W/2,1230,lt,[CO,CR,INK,CR,YE,CR]);
+  checker(0,110,55,INK,CR,lt*240);zig(140,INK,26,55,lt*300);
+  const beat=t=>Math.exp(-Math.max(0,lt-t)/0.1)*(lt>=t?1:0),k=1+0.1*Math.exp(-lt/0.12)+0.05*beat(0.53)+0.05*beat(1.067);
+  x.save();x.translate(W/2,650);x.rotate(-0.025);x.shadowColor='rgba(20,20,19,0.35)';x.shadowOffsetY=14;x.shadowBlur=0;x.fillStyle=CR;tornRect(-560,-330,1120,640,21,18);x.fill();x.restore();
+  tape(150,340,190,-0.6,4);tape(W-150,960,190,-0.5,9);
+  label('par Nabih',W/2,300,42,INK,CR,-0.03,-1,lt,{align:'center'});
+  title(T('CLAUDE'),W/2,450,250,CO,{k,stroke:14,strokeCol:INK});
+  title(T('WRAPPED'),W/2,650,250,INK,{k});
+  title(T('2026'),W/2,850,250,CR,{k,stroke:14,strokeCol:INK,shadow:CO});
+  if(G){hide3D();lights(lt+1);const g=G.tiles.claude;g.visible=true;const b=1+0.18*beat(0.53)+0.18*beat(1.067);
+    g.scale.setScalar(400/(2*U)*b);g.position.set(0,wy(1240),0);g.rotation.set(-0.25+Math.sin(lt*2)*0.1,lt*2.4+0.4,Math.sin(lt*3)*0.08);draw3D()}
+  label(T('comme Spotify Wrapped…'),W/2,1020,52,CO,INK,-0.04,0.53,lt,{align:'center'});
+  label(T('…mais pour mes IA'),W/2,1530,60,INK,CR,0.03,1.067,lt,{align:'center'});
+});
+
+// 1 · three SPOILER flashes on the beat: the open loop (what is coming), one hard cut per hit
+function spoiler(lt,col,fg){x.save();x.translate(W/2,400);x.rotate(-0.06);x.fillStyle=col;tornRect(-700,-52,1400,104,3,9);x.fill();
+  F(54,900,'expanded');x.fillStyle=fg;x.textBaseline='middle';const s='SPOILER  ·  SPOILER  ·  SPOILER  ·  SPOILER  ·  ';const w=x.measureText(s).width;
+  for(let k=-2;k<3;k++)x.fillText(s,k*w-(lt*600)%w,4);x.restore()}
+card(BO(4),lt=>{bg(RE);burst(W/2,800,640,500,22,HT_INK,lt*0.6);
+  photo('profil-s',770,1330,600,0,0,lt,{fx:400,flip:true,noPop:true,d:0.2});spoiler(lt,INK,YE);
+  slam(T('180'),W/2,760,340,YE,0,lt,{d:0.22,stroke:16,strokeCol:INK,stretch:1});label(T('gros mots'),150,960,70,INK,YE,-0.03,0.1,lt)});
+card(BO(5),lt=>{bg(DK);rings(W/2,1350,[260,330,400,470],[CR,DK,YE,DK],40,0.9+0.1*eOut(pr(lt,0,0.3)));
+  photo('singe-s',W/2,1300,540,0.03,0.02,lt,{fy:500,shadow:CR,d:0.25});spoiler(lt,YE,INK);
+  cascade(T('Clochard'),W/2,720,240,YE,0,lt)});
+card(BO(6),lt=>{bg(CR);stripes(600,-40,0.42,[INK,INK,GR,INK],520,56,100,eOut(pr(lt,0,0.3)));checker(H-330,90,45,INK,CR,lt*200);
+  photo('landorly-s',W/2,1250,520,0,0,lt,{fy:-500,noPop:true,d:0.2});spoiler(lt,INK,GR);
+  slam(T('7 ans'),W/2,760,320,GR,0,lt,{d:0.24,stroke:16,strokeCol:INK,stretch:1});label(T('en orthographe'),W/2,930,52,INK,CR,0.03,0.08,lt,{align:'center'})});
+
+// 2 · "prêt ?": the screaming man rises, then a held breath before the drop (slow push-in, the frame darkens)
+card(BO(7),lt=>{
+  const hold=eIn(pr(lt,0.28,0.26));x.save();x.translate(W/2,H/2);x.scale(1+hold*0.08,1+hold*0.08);x.translate(-W/2,-H/2);
+  bg(DK);rings(W/2,1900,[260,340,420,500,580],[CR,DK,CO,DK,CR],46,0.9+0.1*eOut(pr(lt,0,0.4)));
+  photo('cri-s',W/2,1300,640,0,0,lt,{d:0.3,fy:600,noPop:true,shadow:CO});
+  slam(T('prêt ?'),W/2,640,260,CR,0.04,lt,{serif:true,d:0.2});
+  label(T('à voir les dégâts'),W/2,820,48,CO,INK,-0.03,0.3,lt,{align:'center'});x.restore();
+  if(hold>0){x.fillStyle=`rgba(20,20,19,${hold*0.55})`;x.fillRect(0,0,W,H)}
+});
+
+// 2 · DROP: title + the real icons of the 3 AIs as stickers + project tapes
+card(B(8),lt=>{
+  bg(CR);
+  checker(0,120,60,INK,CR,lt*300);zig(150,CO,30,60,lt*400);
+  x.fillStyle=DK;x.fillRect(0,H-260,W,260);zig(H-260,CR,30,60,-lt*400);
+  stripes(860,-230,0.42,[INK,INK,CO,INK],440,56,100,eOut(pr(lt,0,0.4)));
+  kicker(T('Claude · Codex · Antigravity'),INK,lt,340);
+  rise(T('MON ANNÉE'),80,640,230,CO,0.0,lt,{align:'left',d:0.3});
+  rise(T('AVEC MES'),80,860,230,INK,0.06,lt,{align:'left',d:0.3});
+  rise(T('3 IA'),80,1080,230,INK,0.12,lt,{align:'left',d:0.3,stroke:0});
+  if(G){hide3D();lights(lt);flyTile(G.tiles.claude,250,1340,250,0.2,lt,{fx:-6,roll:-0.12,yaw:0.25});flyTile(G.tiles.codex,540,1370,250,0.34,lt,{fy:-8,ry:-Math.PI*2,roll:0.06});
+    flyTile(G.tiles.antigravity,830,1340,250,0.48,lt,{fx:6,roll:-0.05,yaw:-0.25});draw3D()}
+  label(T('VoxFlow'),640,1120,48,INK,CR,0.06,0.62,lt);label(T('Jerry'),820,1000,48,CO,INK,-0.08,0.78,lt);
+},{flash:CR});
+
+// 3 · tokens: 8,2 Md and the money cut-out raining
+card(BO(12),lt=>{
+  bg(CO);burst(W/2,900,720,560,24,HT_INK,lt*0.5);
+  rings(W+40,-40,[180,250,320],[INK,CR,INK],34);
+  kicker(T('Mes tokens consommés'),INK,lt,330);
+  if(G){hide3D();lights(lt);const r=rnd(5);G.bills.forEach((b,i)=>{const z=-14+r()*16,sp=5+r()*4,ph=r()*14;b.visible=true;
+      b.position.set((r()-0.5)*(10-z*0.5),7-((lt*sp+ph)%16),z);b.rotation.set(lt*(1+r()*2)+r()*6,lt*(0.6+r())+r()*6,lt*(r()-0.5)*2);
+      const pa=b.geometry.attributes.position;for(let k=0;k<pa.count;k++){const X=pa.getX(k);pa.setZ(k,Math.sin(X*1.2+lt*6+i)*0.18)}pa.needsUpdate=true});draw3D()}
+  {const v=D.n.tokens*eExpo(pr(lt,0,0.5));slam(v.toFixed(1).replace('.',T('.'))+T(' Md'),W/2,860,300,CR,0,lt,{d:0.3,stroke:16,strokeCol:INK,rot:-0.04,stretch:1,maxW:820})}   // the count-up
+  x.save();x.fillStyle=CR;x.translate(W/2,1180);x.rotate(0.02);tornRect(-420,-70,840,150,9,10);x.fill();x.restore();
+  meme('m-6euros',300,1470,400,-0.08,1.5,lt);
+  rise(T('≈ 5 700 fois tous les Harry Potter'),W/2,1215,52,INK,0.55,lt,{st:'normal',d:0.3,maxW:760});
+},{flash:CR});
+
+// 4 · swear words: 180, the yelling man, the words pop on every half beat
+card(BO(18),lt=>{
+  bg(RE);rings(W+30,-30,[140,200,260],[INK,YE,INK],30);
+  photo('profil-s',760,1290,620,0,0.05,lt,{fx:500,flip:true,noPop:true,d:0.35});
+  kicker(T('Mes gros mots'),INK,lt,330);
+  slam(T('180'),370,560,250,YE,0,lt,{d:0.3,stroke:14,strokeCol:INK,stretch:1});
+  const G=[T('putain'),T('merde'),T('chiant'),T('couilles'),T('ta gueule')];
+  meme('m-putain',830,560,330,0.08,1.7,lt);
+  G.forEach((g,i)=>label(g,80,800+i*128,74,INK,YE,(i%2?0.02:-0.02),0.12+i*0.13,lt));
+});
+
+// 5 · insults: Clochard + the ape cut-out
+card(BO(24),lt=>{
+  bg(DK);stripes(800,-160,0.42,[CR,CR,YE,CR],420,56,100,eOut(pr(lt,0,0.35)));
+  rise(T('Tu m’insultes souvent de…'),80,420,72,CR,0,lt,{serif:true,align:'left',d:0.3});
+  cascade(T('Clochard'),W/2,640,230,YE,0.1,lt);
+  photo('singe-s',W/2+120,1210,560,0.04,0.25,lt,{fy:500,shadow:CR,d:0.4});
+  label(T('Imbécile'),80,940,58,CR,INK,-0.04,0.45,lt);label(T('Flemmard'),80,1060,58,CR,INK,0.03,0.6,lt);label(T('Fils de pute'),80,1180,58,CR,INK,-0.02,0.75,lt);
+});
+
+// 6 · spelling age: 7 ans + Landorly
+card(BO(30),lt=>{
+  bg(CR);stripes(560,-60,0.42,[INK,INK,GR,INK,INK],560,56,100,eOut(pr(lt,0,0.35)));
+  checker(H-330,90,45,INK,CR,lt*200);
+  photo('landorly-s',W/2,690,560,0,0,lt,{fy:-600,noPop:true,d:0.3});
+  x.fillStyle=CR;const p=eOut(pr(lt,0.15,0.25));if(p>0){F(50,800,'expanded');const w=x.measureText(T('Mon âge en orthographe')).width;x.fillRect(W/2-(w/2+24)*p,1000,(w+48)*p,74)}
+  rise(T('Mon âge en orthographe'),W/2,1056,50,INK,0.18,lt,{d:0.25,st:'expanded',w:800});
+  slam(T('7 ans'),W/2,1290,250,GR,0.25,lt,{d:0.32,stroke:14,strokeCol:INK,stretch:1});
+  meme('m-bescherelle',820,430,360,0.09,1.3,lt);meme('m-ribery',175,820,270,-0.1,1.9,lt);
+  rise(T('« unterent », « telecharcher »…'),W/2,1500,52,INK,0.45,lt,{st:'normal',w:600,d:0.3});
+},{flash:CR});
+
+// 7 · quick: worst prompt, real Claude icon
+card(BO(36),lt=>{
+  bg(DK);rings(-40,1950,[220,290,360,430],[CR,YE,CR,DK],34);
+  kicker(T('Mon pire prompt'),CR,lt,360);
+  photo('claude',220,720,240,-0.1,0,lt,{d:0.2,shadow:CR});
+  meme('m-galaxy',780,690,330,0.07,0.9,lt);
+  label(T('« vas sur unterent'),140,1010,62,CR,INK,-0.03,0.06,lt);label(T('debrouille toi »'),140,1120,62,CR,INK,0.02,0.12,lt);
+});
+
+// 8 · quick: what I yell at it + megaphone
+card(BO(40),lt=>{
+  bg(CR);checker(0,110,55,INK,CR,lt*300);
+  photo('megaphone-s',760,1250,560,0,0,lt,{fx:400,flip:true,noPop:true,d:0.22});
+  meme('m-zuck',290,1260,380,-0.07,0.9,lt);
+  [T('« Ta gueule,'),T('ta gueule,'),T('ta gueule. »')].forEach((s,i)=>label(s,80,520+i*150,92,i%2?RE:INK,CR,(i%2?0.03:-0.03),i*0.1,lt));
+});
+
+// 9 · Club Napoléon: the arch, the emperor inside, the purple band
+card(BO(44),lt=>{
+  bg(DK);checker(0,120,60,INK,CR,lt*200);
+  const ax=W/2,ay=1060,p=eOut(pr(lt,0,0.35));
+  const arch=(r,col)=>{x.fillStyle=col;x.beginPath();x.moveTo(ax-r,ay+420);x.lineTo(ax-r,ay);x.arc(ax,ay,r,Math.PI,0);x.lineTo(ax+r,ay+420);x.closePath();x.fill()};
+  x.save();x.translate(0,(1-p)*900);arch(360,CR);arch(290,DK);arch(225,PU);
+  x.save();arch(225,PU);x.clip();const im=I['napoleon-s'];if(im){const q=eOut(pr(lt,0.15,0.4));x.drawImage(im,ax-210,ay-250+(1-q)*500,420,420*im.height/im.width)}x.restore();x.restore();
+  const b=eOut(pr(lt,0.3,0.25));x.fillStyle=PU;x.fillRect(W*(1-b)/2,1330,W*b,150);
+  slam(T('Club Napoléon'),W/2,1410,96,INK,0.35,lt,{d:0.18});
+  rise(T('Empereur du « fais tout »'),W/2,1560,60,CR,0.5,lt,{st:'normal',d:0.3});
+  label(T('si t’étais un dictateur'),W/2,380,44,CR,INK,-0.03,0.1,lt,{align:'center'});
+});
+
+// 10 · the twin: the Iron Man meme with its rewritten caption
+card(BO(48),lt=>{
+  bg(DK);stripes(860,-80,0.38,[CR,CR,BL],460,56,100,eOut(pr(lt,0,0.3)));checker(H-340,100,50,INK,CR,-lt*200);
+  const p=pr(lt,0,0.3),s=eBack(p);if(p>0){const w=860,im=I.tony,ih=im?w*im.height/im.width:480;
+    x.save();x.translate(W/2,820);x.rotate(-0.03+(1-eOut(p))*0.3);x.scale(s,s);
+    x.fillStyle=BL;x.fillRect(-w/2-8+18,-360+18,w+16,ih+230+16);x.fillStyle=CR;x.fillRect(-w/2-8,-360,w+16,ih+230+16);
+    x.fillStyle='#fff';x.fillRect(-w/2,-352,w,222);if(im)x.drawImage(im,-w/2,-130,w,ih);
+    F(96,900,'semi-condensed');x.fillStyle='#000';x.textAlign='center';
+    const words=[T('Claude'),T('make'),T('no'),T('mistake')];const k=Math.min(4,Math.floor(cl((lt-0.12)/0.1)*4+0.0001));
+    x.fillText(words.slice(0,Math.min(2,k)).join(' '),0,-260);if(k>2)x.fillText(words.slice(2,k).join(' '),0,-160);x.restore()}
+  label(T('Mon jumeau'),80,1360,50,CR,INK,-0.03,0.45,lt);
+  slam(T('Iron Man'),W/2,1490,140,CR,0.55,lt,{d:0.2,shadow:BL});
+});
+
+// 11 · favourite words, one per hit
+card(BO(54),lt=>{
+  const two=lt>=2*HB;bg(two?CO:INK);
+  if(!two){burst(W/2,H/2,700,520,20,HT_CR,lt);kicker(T('Mes mots préférés'),CR,lt,330);slam(T('bah'),W/2,H/2,420,CR,0,lt,{d:0.12,serif:true,flipOut:2*HB-0.09})}
+  else{rings(W/2,H/2,[300,380,460,540,620],[INK,CR,INK,CR,INK],40,0.6+0.4*eOut(pr(lt-2*HB,0,0.3)));label(T('Mes mots préférés'),80,330,46,INK,CR,-0.03,0,lt-2*HB);slam(T('gros'),W/2,H/2,380,CR,0,lt-2*HB,{d:0.2,stroke:16,strokeCol:INK,flipIn:1})}
+},{flash:CR});
+
+// 12 · outro: "fais le tien", my own posters taped in a fan, credit
+card(BO(58),lt=>{
+  bg(CO);burst(W/2,980,640,500,18,HT_INK,lt*0.4);
+  checker(0,120,60,INK,CR,lt*200);zig(150,INK,30,60,lt*300);
+  x.fillStyle=INK;x.fillRect(0,H-300,W,300);zig(H-300,CR,30,60,-lt*300);
+  if(G){hide3D();lights(lt);const P=G.posters;
+    [[P[0],-2.2,-1.35,0.3,0.32,0.06,-9],[P[2],2.2,-1.35,0.3,-0.32,0.13,9],[P[1],0,-1.15,1.2,0,0,0]].forEach(([g,X,Y,Z,ry,t0,fx])=>{const p=pr(lt,t0,0.4);if(p<=0)return;const e=eOut(p);
+      g.visible=true;g.userData.mat.uniforms.phase.value=lt*0.45+X*0.08;g.position.set(X+(1-e)*fx,Y-(1-e)*12+Math.sin(lt*2+X)*0.06,Z);g.rotation.set(-0.08+(1-e)*0.8,ry+Math.sin(lt*1.3)*0.08,-ry*0.4+(1-e)*0.4)});
+    G.cam.position.set(Math.sin(lt*0.9)*1.6,0.4,20);G.cam.lookAt(0,-0.4,0);draw3D();G.cam.position.set(0,0,20);G.cam.lookAt(0,0,0)}
+  rise(T('Fais'),W/2,450,150,INK,0.0,lt,{d:0.25});
+  rise(T('le tien'),W/2,640,210,CR,0.05,lt,{d:0.25,stroke:16,strokeCol:INK});
+
+  label('claude wrap · par Nabih',W/2,1470,46,INK,CR,-0.03,0.3,lt,{align:'center'});
+},{flash:CR});
+
+// 13 · call to action: "comment WRAPPED and I'll send you the link" (typed into an Instagram-like comment field)
+card(BO(62),lt=>{
+  bg(INK);checker(0,110,55,CR,INK,lt*200);zig(140,CO,26,55,lt*300);
+  x.fillStyle=CO;x.fillRect(0,H-300,W,300);zig(H-300,INK,26,55,-lt*300);
+  label(T('Le skill est sur GitHub'),W/2,350,50,CO,INK,-0.03,0.05,lt,{align:'center'});
+  rise(T('Commente'),W/2,600,190,CR,0.1,lt,{d:0.3});
+  // comment field
+  const p=eBack(pr(lt,0.35,0.35));if(p>0){x.save();x.translate(W/2,820);x.scale(p,p);x.rotate(-0.02);
+    x.fillStyle='#fff';x.shadowColor=CO;x.shadowOffsetX=14;x.shadowOffsetY=14;x.beginPath();x.roundRect(-430,-85,860,170,85);x.fill();x.shadowColor='transparent';
+    x.fillStyle=CO;x.beginPath();x.arc(-340,0,52,0,7);x.fill();
+    const word=T('WRAPPED'),n=Math.floor(cl((lt-0.7)/0.6)*word.length+1e-6),typed=word.slice(0,n);
+    F(96,900,'expanded');x.fillStyle=INK;x.textBaseline='middle';x.textAlign='left';x.fillText(typed,-260,8);
+    if(n<word.length||(lt<3.2&&Math.floor(lt*2.4)%2===0)){const w=x.measureText(typed).width;x.fillRect(-250+w,-42,8,90)}
+    x.restore()}
+  {const q=lt-1.35;if(q>0&&q<2.6){const r=rnd(77),cols=[CO,YE,GR,PU,BL,CR];for(let i=0;i<90;i++){const vx=(r()-0.5)*1500,vy=-900-r()*900,x0=W/2+(r()-0.5)*200,y0=880;
+      const px=x0+vx*q,py=y0+vy*q+1900*q*q;if(py>H+40)continue;x.save();x.translate(px,py);x.rotate(q*(4+r()*8));x.fillStyle=cols[i%6];x.fillRect(-11,-6,22,12);x.restore()}}}   // confetti when WRAPPED is typed
+  rise(T('et je t’envoie'),W/2,1100,96,CR,1.5,lt,{serif:true,d:0.3});
+  rise(T('le lien'),W/2,1230,150,CO,1.62,lt,{d:0.3,stroke:12,strokeCol:CR});
+  // hand-drawn arrow toward the comment button on the right
+  const a=pr(lt,1.9,0.4);if(a>0){wire(CR,[720,1330,900,1330,980,1380,1000,1470],eOut(a));if(a>0.8){x.save();x.translate(1000,1470);x.rotate(1.75);x.strokeStyle=CR;x.lineWidth=4;x.beginPath();x.moveTo(-26,-18);x.lineTo(0,0);x.lineTo(-26,18);x.stroke();x.restore()}}
+});
+
+// v6 · NEW CARDS (ideas from the open-source Wrappeds, in the roast style)
+// quiz before the big reveal: the answer is the next card (8,2 Md on a hard cut + flash)
+card(BN(12),lt=>{
+  bg(INK);burst(W/2,1150,700,540,22,HT_CR,lt*0.5);
+  kicker(T('Devine'),CO,lt,330);
+  rise(T('Combien de tokens'),W/2,540,100,CR,0,lt,{d:0.3});
+  label(T('j’ai brûlé cette année ?'),W/2,690,62,CO,INK,0.02,0.1,lt,{align:'center'});
+  [['A',T('80 millions')],['B',T('900 millions')],['C',T('8 milliards')]].forEach(([k,v],i)=>label(k+'  ·  '+v,140,900+i*200,80,i===1?CO:CR,INK,(i%2?0.025:-0.025),0.5+i*0.32,lt));
+  const q=pr(lt,1.6,0.3);if(q>0)slam('?',880,1560,260,CO,1.6,lt,{d:0.2,stroke:12,strokeCol:CR});
+});
+// it insults Claude, Claude says "you're right": the yes-man
+card(BN(36),lt=>{
+  bg(CR);stripes(640,-60,0.42,[INK,INK,PU,INK],520,56,100,eOut(pr(lt,0,0.3)));
+  kicker(T('Et pendant ce temps, Claude…'),INK,lt,330);
+  photo('claude',190,600,190,-0.12,0.05,lt,{d:0.2,shadow:PU});
+  rise(T('« Tu as raison »'),W/2,820,130,INK,0.1,lt,{serif:true,d:0.3});
+  slam(T('35 fois'),W/2,1090,250,PU,0.3,lt,{d:0.3,stroke:16,strokeCol:INK,stretch:1});
+  meme('m-forsure',730,1420,440,0.06,1.3,lt,{shadow:PU});
+});
+// boss mode: the most Claudes at once + the longest session
+card(BN(60),lt=>{
+  bg(DK);rings(W/2,1950,[260,340,420,500],[YE,DK,CR,DK],40,0.9+0.1*eOut(pr(lt,0,0.4)));
+  kicker(T('Mode patron'),YE,lt,330);
+  slam(T('5 Claude'),W/2,560,250,YE,0,lt,{d:0.3,stroke:16,strokeCol:INK,stretch:1});
+  rise(T('en même temps'),W/2,730,84,CR,0.1,lt,{d:0.3});
+  for(let i=0;i<5;i++)photo('claude',150+i*195,960+(i%2?40:0),170,(i%2?0.12:-0.12),0.4+i*0.11,lt,{d:0.18,shadow:YE});
+  label(T('Session record : 29 h d’affilée'),W/2,1280,56,YE,INK,-0.02,1.4,lt,{align:'center'});
+});
+// the receipt of the year, printed line by line
+card(BN(76),lt=>{
+  bg(CO);checker(0,110,55,INK,CO,lt*200);
+  const L=[[T('CLAUDE WRAPPED 2026'),''],['',''],...D.receipt,['','']];
+  const top=300,lh=78,n=L.length,full=top+60+n*lh+170;
+  const pp=eOut(pr(lt,0,0.5)),bot=top+(full-top)*pp;
+  x.save();x.translate(0,0);x.rotate(-0.015);
+  x.fillStyle='rgba(20,20,19,0.25)';x.fillRect(178,top+16,740,bot-top);
+  x.fillStyle='#FBF8F1';x.beginPath();x.moveTo(160,top);x.lineTo(920,top);x.lineTo(920,bot);
+  for(let i=0;i<=20;i++)x.lineTo(920-i*38,bot+(i%2?18:0));x.closePath();x.fill();
+  x.font='700 46px Menlo, ui-monospace, monospace';x.fillStyle=INK;x.textBaseline='alphabetic';
+  L.forEach(([a,b],i)=>{const y=top+80+i*lh;if(y>bot-20||lt<0.2+i*0.14)return;
+    if(i===0){x.textAlign='center';x.fillText(a,540,y)}else if(!a&&!b){x.fillText('- - - - - - - - - - - - -',200,y-20)}
+    else{x.textAlign='left';x.fillText(a,200,y);x.textAlign='right';x.fillText(b,880,y)}x.textAlign='left'});
+  const ty=top+80+n*lh+40;if(lt>0.2+n*0.14&&ty<bot){x.font='900 72px Menlo, ui-monospace, monospace';x.textAlign='left';x.fillText(T('TOTAL'),200,ty);x.textAlign='right';x.fillStyle=RE;x.fillText(T('3 286 $'),880,ty);x.textAlign='left'}
+  x.restore();
+  label(T('au prix de l’API'),W/2,1440,44,INK,CR,0.03,2.2,lt,{align:'center'});
+});
+
+// v7 · THE ULTIMATE CUT: ideas from the best Wrappeds of every kind (Spotify, GitHub Unwrapped, GitHub Skyline, WrapYourGit, Chesswrap, Plex…)
+// podium of the AIs (the top-X list, rank 1 in the middle): bars grow, the real tiles land on top
+card(B(24),lt=>{
+  bg(CR);checker(0,110,55,INK,CR,lt*250);
+  kicker(T('Qui a tout mangé ?'),INK,lt,330);rise(T('Mon podium'),W/2,520,150,INK,0,lt,{d:0.3});
+  const P=D.podium.map((q,i)=>[q.name,q.pct,[270,540,810][i],[330,700,210][i],q.key]),base=1560;
+  P.forEach(([n,pc,cx,hh,key],i)=>{const g=eOut(pr(lt,0.2+i*0.08,0.6)),h=hh*g;
+    x.fillStyle=i===1?CO:INK;x.fillRect(cx-125,base-h,250,h);x.fillStyle=i===1?INK:CR;
+    if(g>0.3){F(64,900,'expanded');x.textAlign='center';x.textBaseline='alphabetic';x.fillText(Math.round(pc*eOut(pr(lt,0.3,0.6)))+' %',cx,base-h+80)}
+    label(n,cx,base+60,36,INK,CR,0,0.6+i*0.1,lt,{align:'center'})});
+  if(G){hide3D();lights(lt);const T3=D.podium.map((q,i)=>[G.tiles[q.key],[270,540,810][i],[330,700,210][i]]).filter(q=>q[0]);
+    T3.forEach(([g,cx,hh],i)=>flyTile(g,cx,1560-hh-95,i===1?190:150,0.55+i*0.1,lt,{fy:8,roll:(i-1)*0.1}));draw3D()}
+},{flash:CR});
+// my patience in 2026: one line per week, flat… then the November crash (the Elo graph of Chesswrap, upside down)
+card(B(35),lt=>{
+  bg(CR);checker(H-330,90,45,INK,CR,lt*200);
+  kicker(T('Ma patience en 2026'),INK,lt,330);
+  const X0=110,X1=970,Y0=560,Y1=1180,n=SWWEEK.length,mx=Math.max(...SWWEEK),p=eOut(pr(lt,0.1,1.3)),k=Math.max(1,Math.floor(p*(n-1)));
+  x.strokeStyle=INK;x.lineWidth=4;x.beginPath();x.moveTo(X0,Y1+20);x.lineTo(X1,Y1+20);x.stroke();
+  F(30,800,'normal');x.fillStyle=INK;x.textAlign='center';T('JFMAMJJASOND').split('').forEach((m,i)=>x.fillText(m,X0+(X1-X0)*(i+0.5)/12,Y1+66));
+  x.strokeStyle=RE;x.lineWidth=16;x.lineJoin='round';x.lineCap='round';x.beginPath();
+  for(let i=0;i<=k;i++){const X=X0+(X1-X0)*i/(n-1),Y=Y0+(Y1-Y0)*SWWEEK[i]/mx;i?x.lineTo(X,Y):x.moveTo(X,Y)}x.stroke();
+  F(40,800,'normal');x.fillStyle=INK;x.textAlign='left';x.fillText('100 %',X0,Y0-30);
+  if(p>0.93){slam('0 %',700,1080,130,RE,1.25,lt,{d:0.2,stroke:10,strokeCol:INK})}
+  label(T('117 gros mots en 7 jours'),W/2,1420,54,INK,CR,-0.02,1.55,lt,{align:'center'});
+});
+// the year as a city: one building per day, the camera flies to November, the tallest tower glows
+card(B(86),lt=>{
+  bg(INK);
+  if(G){hide3D();const c=G.city;c.visible=true;lights(lt);
+    const gr=t=>eOut(cl(t));G.blds.forEach(b=>{const s=gr((lt-0.15-b.userData.i*0.0025)/0.7)*b.userData.h;b.scale.y=Math.max(0.01,s);b.position.y=s/2+0.04});
+    const p=eOut(pr(lt,0,3.4));G.cam.position.set(Math.sin(lt*0.5)*2.5,13-5*p,44-32*p);G.cam.lookAt(0,4.2,18-36*p);G.key.position.set(-6,14,10);
+    draw3D();G.cam.position.set(0,0,20);G.cam.lookAt(0,0,0);G.key.position.set(-4,6,8)}
+  kicker(T('Mon année : 1 jour = 1 immeuble'),CO,lt,330);
+  slam(T('Novembre'),W/2,560,190,CR,1.2,lt,{d:0.25,stroke:14,strokeCol:INK});
+  label(T('812 messages en un mois'),W/2,720,54,CO,INK,0.02,1.45,lt,{align:'center'});
+  if(lt<2.1)label(T('janvier → août : 1 seul message'),W/2,1480,44,CR,INK,-0.02,0.35,lt,{align:'center'});
+  else label(T('record : 5 nov., 124 messages'),W/2,1480,44,CR,INK,-0.02,2.1,lt,{align:'center'});
+});
+
+cuts.sort((a,b)=>a.t0-b.t0);
+// which mask opens each scene (from the poster motifs); strong beats keep the hard cut + flash
+// whip = the whole frame is thrown in one direction (motion blur does the smear); masks reuse the poster motifs
+// 3.214 whip up out of the spoilers · 5.362 the tiles fly up, the camera follows · 6.436 the money falls, the next card falls with it
+// 7.509 stripes (the motif of the insults card) · 9.657 the page rips · 10.194 whip left (quick-fire) · 10.731 the megaphone blows the iris open
+// 11.805 Napoléon's arch opens onto the twin · 13.952 the Claude star opens the outro · strong beats: hard cut + flash
+const TR={[B(24)]:'whipDown',[B(35)]:'tear',[B(86)]:'iris@540,1000',[BO(7)]:'whipUp',[BN(12)]:'whipUp',[BO(18)]:'whipDown',[BO(24)]:'stripes',[BN(36)]:'tear',[BO(36)]:'tear',[BO(40)]:'whipLeft',[BO(44)]:'iris@770,1180',[BN(60)]:'whipLeft',[BO(48)]:'arch',[BN(76)]:'whipUp',[BO(58)]:'spark',[BO(62)]:'whipUp'};
+const TD_={whipUp:0.17,whipDown:0.17,whipLeft:0.15};
+function maskPath(kind,p){x.beginPath();const D=Math.hypot(W,H);
+  if(kind.startsWith('iris')){const m=kind.split('@')[1],[cx,cy]=m?m.split(',').map(Number):[W/2,H/2];x.arc(cx,cy,p*D*1.05,0,7)}
+  else if(kind==='arch'){const ax=W/2,ay=1060,r=225+p*1500;x.moveTo(ax-r,ay+H);x.lineTo(ax-r,ay);x.arc(ax,ay,r,Math.PI,0);x.lineTo(ax+r,ay+H);x.closePath()}
+  else if(kind==='spark'){const n=12,R=p*D*0.9;for(let i=0;i<2*n;i++){const r=i%2?R*0.42:R,a=p*1.2+i*Math.PI/n;x.lineTo(W/2+Math.cos(a)*r,H/2+Math.sin(a)*r)}x.closePath()}
+  else if(kind==='stripes'){x.save();x.translate(W/2,H/2);x.rotate(0.42);const bw=230;for(let k=-8;k<=8;k++){x.rect(k*bw-bw/2,-D,bw*Math.min(1,p*1.05+(k%2?0:0.0)),2*D)}x.restore()}
+  else if(kind==='tear'){const r=rnd(11),y=H*(1-p*1.15);x.moveTo(0,H);for(let i=0;i<=24;i++)x.lineTo(W*i/24,y+(r()-0.5)*70);x.lineTo(W,H);x.closePath()}}
+function frame(t){
+  let i=cuts.length-1;while(i>0&&t<cuts[i].t0)i--;
+  const c=cuts[i],lt=t-c.t0;
+  x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.filter='none';x.shadowColor='transparent';
+  const tq=Math.floor(t*30+1e-6)/30,ltq=tq-c.t0;
+  const h=tq-lastHit(tq),strong=STRONG.some(v=>tq>=v&&tq-v<0.3),k=1+(strong?0.045:0.02)*Math.exp(-h/0.08)+0.07*Math.exp(-Math.max(0,ltq)/0.06)*(i>0?1:0);
+  const sh=Math.exp(-Math.max(0,ltq)/0.05)*(i>0?(strong?22:10):0);
+  const push=i>0?1+0.028*Math.min(1,lt/3):1;x.translate(W/2+Math.sin(tq*90)*sh,H/2+Math.cos(tq*70)*sh);x.scale(k*push,k*push);x.translate(-W/2,-H/2);
+  const kind=TR[c.t0];
+  const TDk=TD_[kind]||0.22;
+  if(kind&&i>0&&lt<TDk&&kind.startsWith('whip')){const pc=cuts[i-1],e=lt/TDk<0.5?4*Math.pow(lt/TDk,3):1-Math.pow(-2*lt/TDk+2,3)/2;
+    const [dx,dy]=kind==='whipUp'?[0,-H]:kind==='whipDown'?[0,H]:[-W,0];
+    x.save();x.translate(dx*e,dy*e);pc.draw(t-pc.t0);x.restore();x.save();x.translate(-dx*(1-e),-dy*(1-e));c.draw(lt);x.restore()}
+  else if(kind&&i>0&&lt<TDk){const pc=cuts[i-1],p=eOut(lt/TDk);pc.draw(t-pc.t0);x.save();maskPath(kind,p);x.clip();c.draw(lt);x.restore();
+    if(kind==='tear'||kind==='arch'){x.save();maskPath(kind,p);x.lineWidth=kind==='tear'?26:34;x.strokeStyle=kind==='tear'?CR:PU;x.lineJoin='round';x.shadowColor='rgba(0,0,0,0.35)';x.shadowOffsetY=-8;x.shadowBlur=12;x.stroke();x.restore()}}
+  else c.draw(lt);
+  x.setTransform(1,0,0,1,0,0);x.filter='none';x.shadowColor='transparent';x.globalAlpha=1;
+  // paper grain over everything, like a printed poster
+  if(GRAIN){x.globalAlpha=0.07;x.drawImage(GRAIN,(t*977)%200-200,(t*613)%200-200);x.globalAlpha=1}
+  if(c.flash&&!TR[c.t0]&&lt<0.07){x.globalAlpha=1-lt/0.07;x.fillStyle=c.flash;x.fillRect(0,0,W,H);x.globalAlpha=1}
+}
+let GRAIN=null;
+function makeGrain(){const g=document.createElement('canvas');g.width=W+200;g.height=H+200;const gx=g.getContext('2d');const d=gx.createImageData(g.width,g.height);for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}gx.putImageData(d,0,0);GRAIN=g}
+const MB=+(new URLSearchParams(location.search).get('mb')||1);let ACC=null;
+function render(t){if(MB<=1){frame(t);return}
+  if(!ACC){ACC=document.createElement('canvas');ACC.width=W;ACC.height=H}const a=ACC.getContext('2d');
+  let i=cuts.length-1;while(i>0&&t<cuts[i].t0)i--;const kd=TR[cuts[i].t0]||'',inT=kd&&t-cuts[i].t0<(TD_[kd]||0.22)+1/30,whip=inT&&kd.startsWith('whip');
+  const n=whip?48:inT?12:MB,sh=whip?1/30:0.5/30;
+  for(let k=0;k<n;k++){frame(t+(k/n-0.5)*sh);a.globalAlpha=1/(k+1);a.drawImage(cv,0,0)}
+  x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.drawImage(ACC,0,0)}
+window.TIMELINE={DURATION,cuts:cuts.map(c=>c.t0)};
+window.render=render;
+window.ready=Promise.all([document.fonts.load('900 100px Archivo'),document.fonts.load('italic 100px Serif'),loadImgs,new Promise(r=>{const c=()=>window.THREE?r():setTimeout(c,20);c()})]).then(()=>{HT_INK=dotsPattern(INK);HT_CR=dotsPattern(CR);makeGrain();init3D()});
+if(!/render/.test(location.search)){document.body.classList.add('preview');window.ready.then(()=>{const a=new Audio((D.preview||''));let st=null;
+  document.body.onclick=()=>{a.currentTime=0;a.play();st=performance.now()};
+  (function loop(n){const t=st?((n-st)/1000)%DURATION:((n/1000)%DURATION);render(t);requestAnimationFrame(loop)})(0)})}
+</script>
+</body></html>

@@ -18,10 +18,19 @@ It reads your Claude Code history **on your own machine**, finds the beats of th
 
 **New: the whole year and more roast numbers.** It now reads the prompts Claude Code keeps after it deletes old conversations, your claude.ai export, and counts how many times you stopped Claude, how many times it told you "you're absolutely right", how many Claudes you ran at once, your streak, your longest session, your first prompt of the year, and next year's forecast. Plus a quiz before the big reveal, a receipt, a note written by Claude, and the caption to paste.
 
-**New: the ultimate cut.** Ideas from the best Wrappeds of every kind (Spotify clones, GitHub Unwrapped, GitHub Skyline, chess, Plex, iMessage…): the count-up, a podium of your AIs, the curve of your patience, your year as a 3D city with one building per day, confetti and a still last frame to screenshot.
+**New: the ultimate cut (~1 min), ready to build from your own numbers** (`ultimate/`, say *"make my ultimate Claude Wrap"*). Ideas from the best Wrappeds of every kind (Spotify clones, GitHub Unwrapped, GitHub Skyline, chess, Plex, iMessage…): the count-up, a podium of your AIs, the curve of your patience, your year as a 3D city with one building per day, confetti and a still last frame to screenshot.
+*Nouveau : la vidéo ultime (~1 min), la même que celle de Nabih, refaite avec tes chiffres : dis « fais mon Claude Wrap ultime ».*
 
 **New: memes from your own internet.** Claude looks up the memes and soundboard sounds of *your* country for each card, the way a human editor would: what is trending on X, the clean template on Google Images, the sound on myinstants. A French user gets French Snap/Twitter memes, an American or British user gets the English ones. Every sound is transcribed and checked so no word gets cut, and anything hateful is thrown away.
 *Nouveau : les mèmes de ton pays. Claude va chercher sur X, Google Images et myinstants les mèmes et les sons du moment de ton pays (mèmes Snap FR pour un Français, mèmes US/UK pour un Américain ou un Anglais) et les place sur chaque carte, avec le son calé sur l'image.*
+
+
+## 🔄 Update / Mettre à jour
+Already installed? Get the new version / Tu l'as déjà ? Prends la nouvelle version :
+```bash
+cd claude-wrap && git pull && cp -R skills/claude-wrap ~/.claude/skills/ && bash ~/.claude/skills/claude-wrap/scripts/setup.sh
+```
+(Never cloned it? Do the install below. / Jamais installé ? Fais l'installation ci-dessous.)
 
 ---
 
