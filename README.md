@@ -16,6 +16,8 @@ It reads your Claude Code history **on your own machine**, finds the beats of th
 ![Posters](docs/posters.jpg)
 *(sample data, photos left out)*
 
+**New: the whole year and more roast numbers.** It now reads the prompts Claude Code keeps after it deletes old conversations, your claude.ai export, and counts how many times you stopped Claude, how many times it told you "you're absolutely right", how many Claudes you ran at once, your streak, your longest session, your first prompt of the year, and next year's forecast. Plus a quiz before the big reveal, a receipt, a note written by Claude, and the caption to paste.
+
 **New: memes from your own internet.** Claude looks up the memes and soundboard sounds of *your* country for each card, the way a human editor would: what is trending on X, the clean template on Google Images, the sound on myinstants. A French user gets French Snap/Twitter memes, an American or British user gets the English ones. Every sound is transcribed and checked so no word gets cut, and anything hateful is thrown away.
 *Nouveau : les mèmes de ton pays. Claude va chercher sur X, Google Images et myinstants les mèmes et les sons du moment de ton pays (mèmes Snap FR pour un Français, mèmes US/UK pour un Américain ou un Anglais) et les place sur chaque carte, avec le son calé sur l'image.*
 
@@ -54,6 +56,7 @@ Il faut `ffmpeg`, Node.js 18+ et Python 3. Le premier lancement installe le rest
 - Only counts and the project names you keep end up in the video. / Seuls des chiffres et les noms de projets que tu gardes apparaissent.
 
 ## Credits
+- Ideas borrowed (and rewritten) from other open-source Wrappeds, all MIT or Apache-2.0: reading the whole year from `history.jsonl` and `stats-cache.json` and the claude.ai export ([feBittar/claude-wrapped](https://github.com/feBittar/claude-wrapped), [nateherkai/claude-wrapped](https://github.com/nateherkai/claude-wrapped)), the quiz before the reveal, the receipt and the note from Claude (same two), interruptions, Claudes at once, the forecast and the caption ([MPMyburgh/claude-code-wrapped](https://github.com/MPMyburgh/claude-code-wrapped)), "you're absolutely right" ([swulfen13/Claude-Wrapped](https://github.com/swulfen13/Claude-Wrapped)), cache savings ([andreagiro102-blip/claude-wrapped](https://github.com/andreagiro102-blip/claude-wrapped), [ingridtoulotte/claudeinsights](https://github.com/ingridtoulotte/claudeinsights)). No code was copied: the numbers are recomputed in this repo's own Python.
 - Idea, design and process: **Nabih**. Please keep the small "claude wrap · by Nabih" line in the story 🙏
 - Posters: app icons are copied from the apps installed on your own Mac, never shipped here. Photos you add stay yours: use your own, or free ones (CC0 / CC BY / public domain) and credit them.
 - Fonts: [Archivo](https://fonts.google.com/specimen/Archivo) and [Instrument Serif](https://fonts.google.com/specimen/Instrument+Serif), SIL Open Font License (downloaded by `setup.sh`).

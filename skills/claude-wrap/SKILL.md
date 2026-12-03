@@ -127,9 +127,12 @@ A second deliverable: 10–13 still posters (1080×1920 PNG) for stories, one id
 
 ### 1. Collect from every AI on the machine
 ```bash
-python3 posters/collect.py -o wrap/posters --lang fr      # or en
+python3 posters/collect.py -o wrap/posters --lang fr [--since 2026-01-01] [--chat claude-data-export.zip]
 ```
+**The whole year, not 30 days.** Claude Code deletes its conversations after 30 days by default, so the transcripts alone only show the last month. The collector also reads `~/.claude*/history.jsonl` (every prompt the user typed, kept much longer) and `~/.claude*/stats-cache.json` (the `/stats` summary: tokens per model since the first session) and keeps the bigger total. If it prints the `cleanupPeriodDays` warning, **ask the user** whether to add `"cleanupPeriodDays": 400` to `~/.claude/settings.json` so next year's Wrapped has everything (never change their settings without asking). If they also use claude.ai or the Claude app, ask for their data export (claude.ai → Settings → Privacy → Export data) and pass the zip with `--chat`: their app prompts join the quotes and the swear-word counts (the export has no token counts).
+
 It reads, locally only: Claude Code (every account: `~/.claude*/projects`, plus Claude desktop agent sessions; usage deduped by message id), Codex (`~/.codex/state_5.sqlite`, table `threads`: `tokens_used`, `first_user_message`, `cwd`) and Antigravity (`~/.gemini/antigravity/conversations/*.db`, table `gen_metadata`, protobuf field 1.4: 2 input, 5 cache, 3 output, 10 thinking). It writes:
+- `data.json` → `extra`: the roast numbers: `interrupts` (times they stopped Claude mid-answer), `absolutely_right` (times Claude said "you're absolutely right" / « tu as raison »), `most_claudes_at_once` and its day, `longest_streak_days`, `longest_session_hours`, `active_days`, `cache_saved` (dollars the prompt cache saved), `forecast_next_year_tokens` (this month's pace × 12: say it is a projection). `candidates.json` → `first_prompt`: their first prompt of the year (read it with them before showing it).
 - `data.json`: tokens and estimated cost per AI and in total (API prices in `PRICE` at the top of the script; Codex only keeps a total, so its split is an assumption: say so), projects, conversations, messages, filler words, swear words, insults, "thanks" count, peak hour, worst day.
 - `prompts.json` and `candidates.json`: **the user's own messages**, quote candidates (short sentences with a swear word) and short messages (typo candidates). **Private. Never commit or publish them.**
 Messages are deduplicated and the long context summaries the AIs write themselves are dropped: they quote the user and would double every count.
@@ -138,6 +141,13 @@ Messages are deduplicated and the long context summaries the AIs write themselve
 Read `data.json` and `candidates.json`, then propose the screens in `wrap/posters/posters.json` (format: `examples/posters-example.json`). **Show the picks to the user before rendering.**
 - Numbers: round big ones the French way ("8,2 Md" = milliards, not millions) and keep the exact figure in the line under it.
 - Quotes and worst prompts: **word for word**, from the real messages, across all AIs (say which AI each one was sent to). Swear words are fine if the user wants them (it is their own history), but never show API keys, passwords, emails, phone numbers, client names, friends' names or anything about someone else.
+- Screens borrowed from the best other Wrappeds on GitHub (credits in the README), rewritten in this roast style:
+  - **The quiz before the reveal**: "How many tokens do you think you burned?" with 3 choices on one screen, the answer on the next (in the video: the choices on one beat, the slam of the real number on the drop). It opens a loop, people stop scrolling to guess.
+  - **"You stopped Claude N times"** (interrupts), **"Claude told you you were right N times"** (it flatters you: one screen, a meme of a yes-man), **"N Claudes at once"** (with the day: the boss screen), **the streak** and **the longest session** ("29 h with Claude. Your mum asked where you were").
+  - **Your first prompt of the year**, word for word (after the user agreed), as an opening flashback.
+  - **The receipt**: a till receipt (monospace, torn bottom edge) listing prompts, conversations, swear words, "merci" count, cache savings, TOTAL at API prices.
+  - **A note from Claude**: three or four lines Claude writes itself about the user's year, warm but roasting, signed "— Claude". Write it from the numbers and the quotes the user approved.
+  - **Next year**: the forecast at this month's pace ("2027: 88 billion tokens. Get a job.").
 - Funny screens that work: spelling age ("7 ans" because of the worst typos), the dictator club (how bossy they are: "vas-y", "fais tout", zero "merci"), the twin (who they sound like: their "Jarvis", their number of projects), the worst day as a "conversation report".
 
 ### 3. Art direction (reverse engineered from Spotify Wrapped 2025 and other year-in-review campaigns)
@@ -151,6 +161,9 @@ Read `data.json` and `candidates.json`, then propose the screens in `wrap/poster
   5. *Placement*: a cut flat edge must sit on something (the footer, a title box), never float in the middle; a face looks toward the text (mirror it if needed); text can pass in front of the subject for depth.
 - **Photos**: ask the user first, they often have the perfect meme. Otherwise use free images (Openverse, Wikimedia Commons: CC0, CC BY, public domain) and list the credits in your reply. Ask before using a photo of a real private person.
 - **Logos**: the real app icons, copied from the installed apps with `bash posters/logos.sh wrap/posters/logos` (no logo is shipped in this repo). Show them alone, aligned, no white tile behind.
+
+### 3b. The caption (give it with the files)
+Write the text to paste under the post or the story, in the user's language: one hook line with the biggest number, the funniest stat, "made with Claude Wrap" and the repo link (on Instagram the link goes in the link sticker, not in the caption). Two versions: Instagram and X.
 
 ### 4. The "make yours" poster (always last)
 Every series ends with a `share` screen, a full-bleed collage built from **the user's own posters**: a checkerboard and zigzag band at the top, a halftone star burst, 3 of their PNGs as taped cards bleeding off the sides (`thumbs`: left, centre, right; pick the funniest), up to 3 of their cut-outs as stickers (`stickers`), the giant two-line title (`title1`, `title2`), the 3 steps on torn paper, and a black pill with a hand-drawn arrow and "clique ici" (`sticker`). **Do not write the link**: the pill is where the user drops Instagram's own link sticker (a button they can resize, recolour and caption) with `https://github.com/NabihELHOUB/claude-wrap`. Render the series once first, then point `thumbs` to those PNGs and build again.
